@@ -639,6 +639,68 @@
     %%   et la date renvoyee), fausses variations journalieres apres un backfill partiel (fenetre sur tout l'historique,
     %%   longs trous ignores) ; suite en production : Airflow manage ou Kubernetes, backend de secrets, logs distants,
     %%   notifications, dbt pour les marts
+    %% Indicateur de sessions (sessions-indicator, v1.0.0 a v4.5.0, 11/2026 ; postes quant / trading / fintech, ou comme
+    %%   exemple de pratique d'ingenierie sur un petit produit) : projet personnel open source, un overlay des sessions
+    %%   de marche pour TradingView ecrit en Pine Script v6 et publie sur la plateforme sous le titre « Sessions,
+    %%   Killzones, Opening Range and Dashboard with Auto DST ». A placer apres PhishGuard (2026) ; la page est pleine :
+    %%   deplacer un autre projet de deux lignes (Système de réactions ou la publication de 2021) dans cette Reserve
+    %%   pour garder une page (teste 11/2026 a la place de Système de réactions)
+    % \project{Indicateur de sessions pour TradingView}{https://github.com/DmytroPalahin/sessions-indicator}
+    % {Pine Script v6, Python, pytest, GitHub Actions}{2026}
+    % {Overlay open source publié : sessions, killzones, niveaux de liquidité, opening range ; heure d'été, sans look-ahead ; 12 contrôles, CI}
+    %%   Autres descriptions sur une ligne (chacune tient sur une ligne avec le meme titre et la meme stack, teste 11/2026) :
+    %%   ingenierie (postes Data / Software) : « Overlay de 1,4k lignes : état séparé de l'affichage, temps d'exécution divisé par 2 au profiler ; checker Python (57 tests), CI »
+    %%   postes trading / quant : « Plages de sessions, killzones ICT, niveaux jour / semaine / mois précédents, opening range, initial balance ; sans look-ahead »
+    %%   releases et documentation : « 16 releases SemVer, documentation en 3 langues, matrice de 25 tests sur graphique ; 12 contrôles statiques, 57 tests, CI »
+    %%   Description longue (2 lignes ; le CV passe alors a 2 pages : liberer une ligne ailleurs, teste 11/2026) :
+    %%   « Overlay open source publié (1,4k lignes) : sessions à l'heure locale de chaque place (heure d'été automatique),
+    %%   killzones ICT, niveaux de liquidité, opening range, initial balance, dashboard ; données multi-timeframe sans
+    %%   look-ahead ; 12 contrôles statiques, 57 tests, CI »
+    %%   Variantes de titre (chacune tient sur une ligne, teste 11/2026) : « Custom Sessions Indicator (TradingView) »,
+    %%   le nom dans le depot, avec la meme stack ; « Indicateur de sessions et killzones pour TradingView » avec la
+    %%   stack « Pine Script v6, Python, GitHub Actions »
+    %%   Vocabulaire : overlay, killzone, opening range, initial balance, look-ahead et dashboard restent en anglais, ce
+    %%   sont les termes du metier ; « heure d'été » designe le passage automatique a l'heure d'ete (DST)
+    %%   Publication : https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/
+    %%   (le lien de \project reste le depot GitHub, comme pour les autres projets)
+    %%   Stack detaillee : Pine Script v6 (TradingView) · Python 3.12 (le checker n'utilise que la bibliotheque standard) ·
+    %%   uv · Ruff · pytest · GitHub Actions · Dependabot ; Conventional Commits, Keep a Changelog, Semantic Versioning ;
+    %%   MPL-2.0
+    %%   Les 57 tests sont ceux du script de controle Python, pas ceux de l'indicateur : Pine Script ne s'execute que sur
+    %%   TradingView. Ecrire « 12 contrôles statiques » ou « checker Python (57 tests) », jamais « 57 tests » seul pour
+    %%   ce projet
+    %%   C'est un outil d'affichage, pas une strategie : ni backtest, ni chiffres de performance. Ne pas le presenter
+    %%   comme de la recherche d'alpha
+    %%   Chiffres (verifies 11/2026 dans le depot, v4.5.0) : 1 fichier Pine Script v6 de 1 421 lignes en 11 regions ; 8
+    %%   types, 11 enums, 140 declarations d'inputs dans 11 groupes de reglages, 20 appels de plot (limite 64), 3 appels
+    %%   request.security (jour, semaine, mois) ; tools/check.py : 463 lignes, 12 controles ; tests/test_check.py :
+    %%   57 tests ; CI : Ruff (lint, format), pytest, check.py ; 85 commits et 16 releases du 25 au 28 novembre 2026 ;
+    %%   README en anglais, francais et russe ; 6 documents dans docs/ (architecture, reglages, FAQ, tests, publication,
+    %%   initial balance) ; matrice de 25 controles sur graphique, 5 symboles (forex, crypto, futures, actions), de
+    %%   30 secondes au journalier
+    %%   Mesures sur graphique (journal de verification de docs/TESTING.md : fait a la main, pas par la CI) : profiler
+    %%   Pine 815 -> 406 ms sur 10 290 bougies (v4.3.1) ; Bar Replay : les 26 valeurs de plot identiques sur 47 bougies
+    %%   rejouees (v1.3.0) ; heure d'ete : 138 sessions relues bougie par bougie autour des changements d'heure
+    %%   d'octobre - novembre (v1.3.0) ; texte des labels a un contraste de 4,5:1 ou plus sur fond clair et sombre
+    %%   (v1.4.0, le seuil WCAG)
+    %%   Pour l'entretien : contraintes de Pine Script qui dictent l'architecture : le script s'execute une fois par
+    %%   bougie, un indicateur tient dans un seul fichier, 500 lignes / labels / boites au plus (les plus anciens sont
+    %%   supprimes sans avertissement), les plots uniquement dans la portee globale ; etat et affichage sont separes :
+    %%   un type Tracker est la machine a etats d'une fenetre horaire (ouverture, haut, bas, debut / fin) et ne dessine
+    %%   jamais : sessions et killzones partagent un moteur, l'opening range et les deux initial balances un autre ;
+    %%   chaque session est ecrite a l'heure locale de sa ville (fuseaux IANA) : l'heure d'ete ne demande aucun calcul
+    %%   de dates ; les niveaux jour / semaine / mois precedents viennent de request.security avec un decalage d'une
+    %%   bougie : une bougie historique ne recoit que des valeurs deja definitives a son ouverture (ni look-ahead, ni
+    %%   repainting) ; les niveaux en cours sont redessines sur la derniere bougie : la limite de 500 objets ne supprime
+    %%   que l'historique ; un module qui n'affiche rien ne calcule rien : le profiler montrait pres de la moitie du
+    %%   temps passee dans des modules desactives ; TradingView enregistre les reglages par position d'input : un nouvel
+    %%   input se declare en dernier et seule une version majeure change l'ordre ; bug trouve par la matrice de tests :
+    %%   sur un graphique d'actions en heures regulieres aucune bougie ne separe deux jours, corrige en donnant une
+    %%   identite a chaque occurrence d'une fenetre (sa date de debut) ; tests en deux couches car Pine ne s'execute pas
+    %%   hors de TradingView : controles statiques hors ligne, chacun teste sur une entree valide et une entree fautive,
+    %%   plus une matrice manuelle sur graphique avec un journal date de ce qui a ete verifie ou non ; limites assumees :
+    %%   pas de test automatise de la logique de l'indicateur, les moyennes dependent des bougies chargees, le dashboard
+    %%   ne connait pas les jours feries ; VWAP de session et alertes sont developpes mais gardes sur des branches
     %% Détection d'anomalies : deplace ici en 11/2026 pour faire de la place au pipeline FX (la page est pleine). Pour le
     %%   remettre : le replacer en fin de liste et deplacer un autre projet de deux lignes dans cette Reserve
     % \project{Détection d'anomalies}{https://github.com/DmytroPalahin/Anomaly_Detection}

@@ -625,6 +625,58 @@
     %%   compares the requested and the returned dates), fake day-over-day changes after a partial backfill (window over
     %%   the full history, long gaps ignored); production next steps: managed Airflow or Kubernetes, secrets backend,
     %%   remote logging, notifications, dbt for the marts
+    %% Sessions indicator (sessions-indicator, v1.0.0 to v4.5.0, 11/2026; quant / trading / fintech roles, or as an
+    %%   example of engineering practice on a small product): personal open-source project, a market-session overlay
+    %%   for TradingView written in Pine Script v6 and published there as "Sessions, Killzones, Opening Range and
+    %%   Dashboard with Auto DST". Put it after PhishGuard (2026); the page is full, so move another two-line project
+    %%   (Reaction Systems or the 2021 paper) to this Reserve to keep one page (tested 11/2026 in place of Reaction Systems)
+    % \project{TradingView Sessions Indicator}{https://github.com/DmytroPalahin/sessions-indicator}
+    % {Pine Script v6, Python, pytest, GitHub Actions}{2026}
+    % {Published open-source overlay: sessions, killzones, liquidity levels, opening range; DST-aware, no look-ahead; 12 static checks, CI}
+    %%   Other one-line descriptions (each fits on one line with the same title and stack, tested 11/2026):
+    %%   Engineering (Data / Software roles): "1.4k-line Pine Script v6 overlay: state machine separated from drawing, runtime halved with the profiler; Python checker (57 tests), CI"
+    %%   Trading / quant roles: "Session ranges, ICT killzones, previous day / week / month levels, opening range, initial balance; DST-aware, no look-ahead"
+    %%   Releases and documentation: "16 SemVer releases with a changelog, docs in 3 languages (EN / FR / RU), chart test matrix (25 checks); 12 static checks, 57 tests, CI"
+    %%   Longer description (2 lines; the CV then goes to 2 pages: free a line elsewhere, tested 11/2026):
+    %%   "Published open-source overlay (1.4k lines): market sessions in the local time of each city (automatic DST), ICT
+    %%   killzones, liquidity levels, opening range, initial balance, dashboard; higher-timeframe data without look-ahead;
+    %%   16 releases; 12 static checks, 57 tests, CI"
+    %%   Title variants (each fits on one line, tested 11/2026): "Custom Sessions Indicator (TradingView)", the name in
+    %%   the repository, with the same stack; "Market Sessions and Killzones Indicator for TradingView" with the stack
+    %%   "Pine Script v6, Python, GitHub Actions"
+    %%   Publication: https://www.tradingview.com/script/aK5XyDPb-Sessions-Killzones-Opening-Range-and-Dashboard-with-Auto-DST/
+    %%   (the link of \project stays the GitHub repository, as for the other projects)
+    %%   Detailed stack: Pine Script v6 (TradingView) · Python 3.12 (the checker uses the standard library only) · uv ·
+    %%   Ruff · pytest · GitHub Actions · Dependabot; Conventional Commits, Keep a Changelog, Semantic Versioning; MPL-2.0
+    %%   The 57 tests are those of the Python check script, not of the indicator: Pine Script only runs on TradingView.
+    %%   Write "12 static checks" or "Python checker (57 tests)", never "57 tests" alone for this project
+    %%   It is a charting tool, not a strategy: no backtest, no performance figures. Do not present it as alpha research
+    %%   Figures (checked 11/2026 in the repository at v4.5.0): 1 Pine Script v6 file of 1,421 lines in 11 regions; 8
+    %%   user-defined types, 11 enums, 140 input declarations in 11 settings groups, 20 plot calls (limit 64), 3
+    %%   request.security calls (day, week, month); tools/check.py: 463 lines, 12 checks; tests/test_check.py: 57 tests;
+    %%   CI: Ruff (lint, format), pytest, check.py; 85 commits and 16 releases from 25 to 28 November 2026; README in
+    %%   English, French and Russian; 6 documents in docs/ (architecture, settings, FAQ, testing, publishing, initial
+    %%   balance); chart matrix of 25 checks, 5 symbols (forex, crypto, futures, stocks), from 30 seconds to daily
+    %%   Measured on charts (verification log of docs/TESTING.md: done by hand, not by CI): Pine profiler 815 -> 406 ms
+    %%   on 10,290 bars (v4.3.1); Bar Replay: all 26 plot values equal on 47 replayed bars (v1.3.0); DST: 138 session
+    %%   runs read bar by bar across the clock changes of October - November (v1.3.0); label text at a contrast of
+    %%   4.5:1 or more on light and dark charts (v1.4.0, the WCAG mark)
+    %%   For interviews: Pine Script constraints that shape the design: the script runs once per bar, an indicator is
+    %%   one file, at most 500 lines / labels / boxes (the oldest are deleted silently), plots only in the global scope;
+    %%   state and drawing are separate: a Tracker type is the state machine of one time window (open, high, low,
+    %%   started / ended) and never draws, so sessions and killzones share one engine, the opening range and the two
+    %%   initial balances another; each session is written in the local time of its city (IANA time zones), so DST
+    %%   needs no date arithmetic; previous day / week / month levels come from request.security with a one-bar offset:
+    %%   a historical bar only gets values that were final when it opened (no look-ahead, no repainting); live levels
+    %%   are redrawn on the last bar, so the 500-object limit only removes history; a module that shows nothing does no
+    %%   work: the profiler showed almost half the time spent in switched-off modules; TradingView stores settings by
+    %%   input position, so new inputs are declared last and only a major version reorders them; bug found by the chart
+    %%   matrix: on a regular-hours stock chart no bar separates two days, fixed by giving each run of a window an
+    %%   identity (the date it started); testing in two layers because Pine cannot run outside TradingView: static
+    %%   checks offline, each tested on passing and failing input, plus a manual chart matrix with a dated log of what
+    %%   was and was not verified; honest limits: no automated test of the indicator logic itself, averages depend on
+    %%   the bars loaded, the dashboard does not know holidays; session VWAP and alerts are built but parked on
+    %%   feature branches
     %% Anomaly Detection: moved here in 11/2026 to make room for the FX pipeline (the page is full). To restore it, put
     %%   it back at the end of the list and move another two-line project to this Reserve
     % \project{Anomaly Detection}{https://github.com/DmytroPalahin/Anomaly_Detection}
