@@ -33,6 +33,7 @@ SAS
 VBA
 PL/SQL
 T-SQL
+Pine Script | PineScript
 
 # ---------- Data engineering ----------
 Spark | PySpark | Apache Spark
@@ -176,6 +177,8 @@ Data Visualization | data visualisation | dataviz | visualisation de données
 KPI | indicateurs de performance
 A/B Testing | tests A/B | test A/B
 Statistics | statistiques | statistical
+TradingView
+Technical Analysis | analyse technique
 
 # ---------- Machine learning ----------
 Machine Learning | ML | apprentissage automatique
