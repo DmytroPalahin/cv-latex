@@ -5,6 +5,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Reserve** block in the `.tex` sources: the [sessions-indicator](https://github.com/DmytroPalahin/sessions-indicator) project (TradingView overlay in Pine Script v6), with description variants, checked figures and interview notes; its keywords in the Skills Reserve
+- `scripts/skills.txt`: Pine Script, TradingView and technical analysis, so that `make match` finds them in a job offer
+
+---
+
 ## [v2.4.0] - 2026-11-28
 
 ### Added
