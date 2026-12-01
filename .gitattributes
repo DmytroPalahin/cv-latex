@@ -31,7 +31,8 @@ Dockerfile*   text eol=lf
 # ---- source code ----
 # `text` forces text even when the content looks unusual;
 # `diff=<language>` makes the hunk headers of `git diff` name the enclosing
-# function or class; git has built-in patterns for the languages below
+# function or class; git has built-in patterns for the languages below, and a
+# git too old to know one of them simply shows the usual diff
 *.py     text diff=python
 *.pyi    text diff=python
 *.pyw    text diff=python
@@ -50,6 +51,7 @@ Dockerfile*   text eol=lf
 *.java   text diff=java
 *.kt     text diff=kotlin
 *.kts    text diff=kotlin
+*.swift  text diff=swift
 *.rb     text diff=ruby
 *.php    text diff=php
 *.pl     text diff=perl
@@ -57,9 +59,8 @@ Dockerfile*   text eol=lf
 *.ex     text diff=elixir
 *.exs    text diff=elixir
 
-# no `diff=` for these: git has no pattern for JavaScript and TypeScript, and
-# only the newest versions of git have one for Swift, R and INI
-*.swift  text
+# no `diff=` for these: git has no built-in pattern for them (checked with
+# git 2.56)
 *.R      text
 *.lua    text
 # Pine Script (TradingView); keeps LF even if the default above is changed
@@ -212,10 +213,12 @@ go.sum                linguist-generated=true
 *.h5           binary
 *.hdf5         binary
 *.pt           binary
-*.pth          binary
 *.ckpt         binary
 *.safetensors  binary
 *.onnx         binary
+
+# *.pth has no line on purpose: it is also the extension of Python path files,
+# which are text; the default above decides by the content of each file
 
 # databases
 *.db       binary
@@ -254,7 +257,7 @@ tools/**           linguist-detectable=false
 
 # uncomment to leave notebooks out of the language bar (otherwise a few
 # notebooks can turn the whole repository into Jupyter Notebook)
-# *.ipynb          -linguist-detectable
+# *.ipynb          linguist-detectable=false
 
 # uncomment to set the language of files Linguist cannot detect,
 # for example scripts without an extension
