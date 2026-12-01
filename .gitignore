@@ -484,11 +484,11 @@ CLAUDE.local.md
 /resources/img/photo.png
 # en / fr: publish only the base Data Engineer CV (-d)
 /src/en/*
-!/src/en/cv-dmytro-palahin-en-d.tex
-!/src/en/cv-dmytro-palahin-en-d.pdf
+!/src/en/cv-dmytro-palahin-en.tex
+!/src/en/cv-dmytro-palahin-en.pdf
 /src/fr/*
-!/src/fr/cv-dmytro-palahin-fr-d.tex
-!/src/fr/cv-dmytro-palahin-fr-d.pdf
+!/src/fr/cv-dmytro-palahin-fr.tex
+!/src/fr/cv-dmytro-palahin-fr.pdf
 /application/*
 /interview-prep/*
 /motivation-letter/*
