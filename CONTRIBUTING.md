@@ -8,12 +8,13 @@ If you want to reuse the template for your own CV, feel free to **fork** the rep
 
 ## 📐 Naming conventions
 
-Published CVs are named `cv-dmytro-palahin-<lang>-d.tex` (and `.pdf`):
+Published CVs are named `cv-dmytro-palahin-<lang>.tex` (and `.pdf`):
 
 | Part | Meaning |
 | :---: | --- |
 | `<lang>` | `en` English · `fr` French |
-| `-d` | Data Engineer / MLOps focus (base CV) |
+
+They are the base CV, with a Data Engineer / MLOps focus. For each application, a copy adapted to the offer is made from it and kept locally.
 
 Offer-specific CVs (`src/other/`), older versions (`src/old/`), other variants, the personal photo, private application texts and the previous LinkedIn banner (`linkedin-banner/old/`) stay local: they are listed in `.gitignore`.
 
@@ -45,8 +46,8 @@ For a first contact with the repository: every command, in the order to run it, 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
 | 4 | `make try` | test build in `/tmp/latex-build/try`: nothing in the repository changes | `ok: 1 page(s)`, then `text: same as …` or the lines that changed (`-` before, `+` after) |
-| 5 | `make` | builds both PDFs next to their sources | `ok: src/en/cv-dmytro-palahin-en-d.pdf, 1 page(s)`, and the same line for `fr` |
-| 6 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en-d.png`, and the same line for `fr` |
+| 5 | `make` | builds both PDFs next to their sources | `ok: src/en/cv-dmytro-palahin-en.pdf, 1 page(s)`, and the same line for `fr` |
+| 6 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en.png`, and the same line for `fr` |
 | 7 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
 | 8 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
 | 9 | `make links` | requests every web link of the PDFs (needs the network) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
@@ -95,7 +96,7 @@ make en    # one language (make fr)
 The build stops with an error when a CV does not fit on one page. Without `make`, from the repository root:
 
 ```sh
-latexmk -pdf -cd -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en-d.tex
+latexmk -pdf -cd -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en.tex
 ```
 
 `-cd` makes `latexmk` change to the folder of the source first: `-outdir=.` then means that folder, and the PDF lands next to the `.tex`.
@@ -103,7 +104,7 @@ latexmk -pdf -cd -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en-
 PDF to send, with a recruiter-friendly file name:
 
 ```sh
-latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en-d.tex
+latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en.tex
 ```
 
 ### Try and check a change
@@ -149,14 +150,14 @@ make preview    # both previews, from the PDFs next to the sources
 Without `make`:
 
 ```sh
-pdftoppm -png -r 600 -singlefile src/en/cv-dmytro-palahin-en-d.pdf resources/img/cv-dmytro-palahin-en-d
+pdftoppm -png -r 600 -singlefile src/en/cv-dmytro-palahin-en.pdf resources/img/cv-dmytro-palahin-en
 ```
 
-- `-singlefile` writes `cv-dmytro-palahin-en-d.png`, without the `-1` page suffix
+- `-singlefile` writes `cv-dmytro-palahin-en.png`, without the `-1` page suffix
 - the target folder must exist: `pdftoppm` does not create it
 - `-r 600` is what `make preview` uses: sharp when zoomed, files of about 2 MB; `-r 200` gives files of about 1 MB (`make preview PREVIEW_DPI=200`)
 
-For French, run the same `latexmk` and `pdftoppm` commands with `src/fr` and the `fr-d` file names.
+For French, run the same `latexmk` and `pdftoppm` commands with `src/fr` and the `fr` file names.
 
 ### LinkedIn banner
 
@@ -281,6 +282,6 @@ git push origin v2.0.1
 - A separate workflow, `links.yml`, checks the **links of the CVs** every Monday and whenever a PDF changes; Dependabot proposes the updates of the GitHub Actions and of the Python packages twice a month (on the 1st and the 15th)
 - The release notes are the `CHANGELOG.md` section whose version matches the tag exactly (`## [v2.0.1] - ...`): add it before tagging
 - The README download buttons serve the PDFs from `main`, so they are up to date as soon as the new PDF is pushed
-- The release keeps the file names `cv-dmytro-palahin-en-d.pdf` / `cv-dmytro-palahin-fr-d.pdf`, so the "Latest release" links in the README always point to the newest release
+- The release keeps the file names `cv-dmytro-palahin-en.pdf` / `cv-dmytro-palahin-fr.pdf`, so the "Latest release" links in the README always point to the newest release
 
 Versioning: `MAJOR` for a new template or repository structure, `MINOR` for new content or sections, `PATCH` for wording and small fixes.
