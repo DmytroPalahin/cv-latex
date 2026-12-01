@@ -57,7 +57,7 @@ jobs:
 
     env:
       DIR:  src/${{ matrix.lang }}
-      FILE: cv-dmytro-palahin-${{ matrix.lang }}-d
+      FILE: cv-dmytro-palahin-${{ matrix.lang }}
 
     steps:
       - name: Checkout repository
@@ -195,8 +195,8 @@ jobs:
             echo
             echo "| File | Language |"
             echo "| --- | --- |"
-            echo "| \`cv-dmytro-palahin-en-d.pdf\` | 🇬🇧 English |"
-            echo "| \`cv-dmytro-palahin-fr-d.pdf\` | 🇫🇷 Français |"
+            echo "| \`cv-dmytro-palahin-en.pdf\` | 🇬🇧 English |"
+            echo "| \`cv-dmytro-palahin-fr.pdf\` | 🇫🇷 Français |"
             echo
             echo "Compiled from commit [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
           } > notes.md
