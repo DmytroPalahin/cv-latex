@@ -4,7 +4,7 @@ which ones wait in the Reserve (commented lines of the .tex), which ones are mis
 From the repository root:
 
     make match OFFER=path/to/offer.txt
-    uv run scripts/match_offer.py path/to/offer.txt --cv src/en/cv-dmytro-palahin-en-d.tex
+    uv run scripts/match_offer.py path/to/offer.txt --cv src/en/cv-dmytro-palahin-en.tex
     pbpaste | make match OFFER=-          # the offer copied from the browser (macOS)
 
 The offer is a text file (or a PDF, read with Poppler). Nothing leaves the machine.

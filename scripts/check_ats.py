@@ -8,7 +8,7 @@ here with six independent extractors, and what they return is compared:
 From the repository root:
 
     make ats
-    uv run scripts/check_ats.py src/en/cv-dmytro-palahin-en-d.pdf
+    uv run scripts/check_ats.py src/en/cv-dmytro-palahin-en.pdf
 
 Checks on the document:
     - number of pages (--pages, default 1)

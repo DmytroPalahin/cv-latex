@@ -3,7 +3,7 @@
 From the repository root:
 
     make links
-    uv run scripts/check_links.py src/en/cv-dmytro-palahin-en-d.pdf
+    uv run scripts/check_links.py src/en/cv-dmytro-palahin-en.pdf
 
 Every web link of each PDF (listed by Poppler: ``pdfinfo -url``) is requested once, the way
 an anonymous visitor opens it. Links to the same site are requested one after the other, so
