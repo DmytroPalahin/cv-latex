@@ -12,6 +12,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - **Reserve** block in the `.tex` sources: the [sessions-indicator](https://github.com/DmytroPalahin/sessions-indicator) project (TradingView overlay in Pine Script v6), with description variants, checked figures and interview notes; its keywords in the Skills Reserve
 - `scripts/skills.txt`: Pine Script, TradingView and technical analysis, so that `make match` finds them in a job offer
 
+### Changed
+
+- The base CVs are renamed without the `-d` suffix: `src/en/cv-dmytro-palahin-en.tex` and `src/fr/cv-dmytro-palahin-fr.tex`, with their PDFs. Each application gets its own copy adapted to the offer, so the base CV needs no variant letter. The README previews (`resources/img/cv-dmytro-palahin-en.png`, `-fr.png`), the `Makefile`, `latex.yml`, the files of the release, the usage lines of the scripts, `README.md`, `CONTRIBUTING.md` and `.gitignore` follow
+- Links to the former files on `main` (`…/raw/main/src/en/cv-dmytro-palahin-en-d.pdf`) no longer work; the files of the earlier releases keep their names
+
 ---
 
 ## [v2.4.0] - 2026-11-28
