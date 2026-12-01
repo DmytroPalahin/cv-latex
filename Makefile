@@ -8,7 +8,7 @@
 
 # Published CVs, by language. CVS is what build, try, check and watch work on.
 L         ?= en fr
-PUBLISHED  = $(foreach l,$(L),src/$(l)/cv-dmytro-palahin-$(l)-d.tex)
+PUBLISHED  = $(foreach l,$(L),src/$(l)/cv-dmytro-palahin-$(l).tex)
 CVS       ?= $(PUBLISHED)
 # The PDFs next to these sources: what links and ats work on.
 PDFS       = $(CVS:.tex=.pdf)
