@@ -4,10 +4,7 @@
 #   git add --renormalize .        apply changed line-ending rules to tracked
 #                                  files (it also stages every tracked change)
 
-
-# -----------------------------------------------------------------------------
-# line endings
-# -----------------------------------------------------------------------------
+# ---- line endings ----
 # git detects which files are text, stores them with LF and checks them out
 # with LF on every OS; for native endings on checkout (CRLF on Windows)
 # write `* text=auto` instead
@@ -18,23 +15,20 @@
 *.cmd  text eol=crlf
 *.ps1  text eol=crlf
 
-
-# -----------------------------------------------------------------------------
-# shell and build files
-# -----------------------------------------------------------------------------
+# ---- shell and build files ----
 # they break with CRLF, so they keep LF even if the default above is changed
 *.sh          text eol=lf diff=bash
 *.bash        text eol=lf diff=bash
 *.zsh         text eol=lf diff=bash
+gradlew       text eol=lf
+mvnw          text eol=lf
 Makefile      text eol=lf
+GNUmakefile   text eol=lf
 *.mk          text eol=lf
 Dockerfile*   text eol=lf
 *.dockerfile  text eol=lf
 
-
-# -----------------------------------------------------------------------------
-# source code
-# -----------------------------------------------------------------------------
+# ---- source code ----
 # `text` forces text even when the content looks unusual;
 # `diff=<language>` makes the hunk headers of `git diff` name the enclosing
 # function or class; git has built-in patterns for the languages below
@@ -56,24 +50,31 @@ Dockerfile*   text eol=lf
 *.java   text diff=java
 *.kt     text diff=kotlin
 *.kts    text diff=kotlin
-*.swift  text diff=swift
 *.rb     text diff=ruby
 *.php    text diff=php
 *.pl     text diff=perl
 *.pm     text diff=perl
 *.ex     text diff=elixir
 *.exs    text diff=elixir
+
+# no `diff=` for these: git has no pattern for JavaScript and TypeScript, and
+# only the newest versions of git have one for Swift, R and INI
+*.swift  text
 *.R      text
 *.lua    text
-
-# git has no built-in pattern for JavaScript and TypeScript
+# Pine Script (TradingView); keeps LF even if the default above is changed
+*.pine   text eol=lf
 *.js     text
 *.mjs    text
 *.cjs    text
 *.jsx    text
-*.ts     text
 *.tsx    text
 *.vue    text
+
+# *.ts has no line on purpose: .ts is also the extension of MPEG video files,
+# and forced `text` would corrupt them; the default above decides by the
+# content of each file
+
 *.html   text diff=html
 *.htm    text diff=html
 *.css    text diff=css
@@ -81,10 +82,7 @@ Dockerfile*   text eol=lf
 # SVG is XML
 *.svg    text
 
-
-# -----------------------------------------------------------------------------
-# documents
-# -----------------------------------------------------------------------------
+# ---- documents ----
 *.md        text diff=markdown
 *.markdown  text diff=markdown
 *.rst       text
@@ -94,10 +92,10 @@ Dockerfile*   text eol=lf
 *.cls       text diff=tex
 *.bib       text diff=bibtex
 
-
-# -----------------------------------------------------------------------------
-# data and configuration
-# -----------------------------------------------------------------------------
+# ---- data and configuration ----
+# CSV files written with CRLF (that is what RFC 4180 asks for) are converted to
+# LF as well; a file that must stay byte for byte as it is gets its own line
+# below this block, for example `tests/data/exact.csv -text`
 *.json          text
 *.yaml          text
 *.yml           text
@@ -113,21 +111,23 @@ Dockerfile*   text eol=lf
 .gitattributes  text
 .gitignore      text
 
-
-# -----------------------------------------------------------------------------
-# lock files and generated files
-# -----------------------------------------------------------------------------
+# ---- lock files and generated files ----
 # written by tools, not by hand: GitHub collapses their diffs in pull requests
 # and does not count them in the language bar
-uv.lock            linguist-generated=true
-poetry.lock        linguist-generated=true
-pdm.lock           linguist-generated=true
-Pipfile.lock       linguist-generated=true
-package-lock.json  linguist-generated=true
-yarn.lock          linguist-generated=true
-pnpm-lock.yaml     linguist-generated=true
-Cargo.lock         linguist-generated=true
-go.sum             linguist-generated=true
+uv.lock               linguist-generated=true
+poetry.lock           linguist-generated=true
+pdm.lock              linguist-generated=true
+pixi.lock             linguist-generated=true
+Pipfile.lock          linguist-generated=true
+package-lock.json     linguist-generated=true
+yarn.lock             linguist-generated=true
+pnpm-lock.yaml        linguist-generated=true
+bun.lock              linguist-generated=true
+composer.lock         linguist-generated=true
+Gemfile.lock          linguist-generated=true
+Cargo.lock            linguist-generated=true
+go.sum                linguist-generated=true
+.terraform.lock.hcl   linguist-generated=true
 
 # minified files and source maps are one huge line: `git diff` only says that
 # they changed
@@ -135,10 +135,7 @@ go.sum             linguist-generated=true
 *.min.css  -diff linguist-generated=true
 *.map      -diff linguist-generated=true
 
-
-# -----------------------------------------------------------------------------
-# binary files
-# -----------------------------------------------------------------------------
+# ---- binary files ----
 # `binary` is `-text -diff -merge`: the bytes are never converted, `git diff`
 # only says that the file changed, and a merge keeps our version and reports
 # a conflict
@@ -215,6 +212,7 @@ go.sum             linguist-generated=true
 *.h5           binary
 *.hdf5         binary
 *.pt           binary
+*.pth          binary
 *.ckpt         binary
 *.safetensors  binary
 *.onnx         binary
@@ -238,12 +236,10 @@ go.sum             linguist-generated=true
 *.jar    binary
 *.wasm   binary
 
-
-# -----------------------------------------------------------------------------
-# GitHub language bar
-# -----------------------------------------------------------------------------
+# ---- github language bar ----
 # GitHub (its Linguist library) counts the languages of the repository from
-# its files; these lines change what is counted
+# its files; these lines change what is counted. Linguist already skips docs/
+# and node_modules/ by default, the lines below make the intent explicit
 
 # third-party code is not counted as the project's own
 .claude/skills/**  linguist-vendored
@@ -253,17 +249,18 @@ third_party/**     linguist-vendored
 # documentation is not counted
 docs/**            linguist-documentation
 
-# uncomment to leave scratch notebooks out of the language bar
-# notebooks/**     -linguist-detectable
+# helper scripts are not counted
+tools/**           linguist-detectable=false
+
+# uncomment to leave notebooks out of the language bar (otherwise a few
+# notebooks can turn the whole repository into Jupyter Notebook)
+# *.ipynb          -linguist-detectable
 
 # uncomment to set the language of files Linguist cannot detect,
 # for example scripts without an extension
 # scripts/*        linguist-language=Python
 
-
-# -----------------------------------------------------------------------------
-# optional: needs extra setup or changes how git behaves
-# -----------------------------------------------------------------------------
+# ---- optional (needs extra setup or changes how git behaves) ----
 # large binaries stored in git lfs (needs `git lfs install`;
 # `git lfs track "*.psd"` writes such a line itself)
 # *.psd  filter=lfs diff=lfs merge=lfs -text
