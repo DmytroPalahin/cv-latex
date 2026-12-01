@@ -18,8 +18,8 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
 [![GitHub](https://img.shields.io/badge/GitHub-DmytroPalahin-181717?logo=github&logoColor=white)](https://github.com/DmytroPalahin)
 [![Email](https://img.shields.io/badge/Email-contact-D14836?logo=gmail&logoColor=white)](mailto:dmytro.palahin@gmail.com)
 
-[![Download CV - English](https://img.shields.io/badge/Download%20CV-English-008080?style=for-the-badge)](https://github.com/DmytroPalahin/cv-latex/raw/main/src/en/cv-dmytro-palahin-en-d.pdf)
-[![Télécharger le CV - Français](https://img.shields.io/badge/T%C3%A9l%C3%A9charger%20le%20CV-Fran%C3%A7ais-008080?style=for-the-badge)](https://github.com/DmytroPalahin/cv-latex/raw/main/src/fr/cv-dmytro-palahin-fr-d.pdf)
+[![Download CV - English](https://img.shields.io/badge/Download%20CV-English-008080?style=for-the-badge)](https://github.com/DmytroPalahin/cv-latex/raw/main/src/en/cv-dmytro-palahin-en.pdf)
+[![Télécharger le CV - Français](https://img.shields.io/badge/T%C3%A9l%C3%A9charger%20le%20CV-Fran%C3%A7ais-008080?style=for-the-badge)](https://github.com/DmytroPalahin/cv-latex/raw/main/src/fr/cv-dmytro-palahin-fr.pdf)
 
 </div>
 
@@ -33,8 +33,8 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
     <th>🇫🇷 Français · Data Engineer</th>
   </tr>
   <tr>
-    <td><a href="src/en/cv-dmytro-palahin-en-d.pdf"><img src="resources/img/cv-dmytro-palahin-en-d.png" alt="CV preview, English" width="420"></a></td>
-    <td><a href="src/fr/cv-dmytro-palahin-fr-d.pdf"><img src="resources/img/cv-dmytro-palahin-fr-d.png" alt="CV preview, French" width="420"></a></td>
+    <td><a href="src/en/cv-dmytro-palahin-en.pdf"><img src="resources/img/cv-dmytro-palahin-en.png" alt="CV preview, English" width="420"></a></td>
+    <td><a href="src/fr/cv-dmytro-palahin-fr.pdf"><img src="resources/img/cv-dmytro-palahin-fr.png" alt="CV preview, French" width="420"></a></td>
   </tr>
 </table>
 
@@ -92,8 +92,8 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
 
 | Version | Language | Latest PDF (`main`) | Latest release |
 | :---: | --- | --- | --- |
-| `en-d` | 🇬🇧 English | [cv-dmytro-palahin-en-d.pdf](https://github.com/DmytroPalahin/cv-latex/raw/main/src/en/cv-dmytro-palahin-en-d.pdf) | [download](https://github.com/DmytroPalahin/cv-latex/releases/latest/download/cv-dmytro-palahin-en-d.pdf) |
-| `fr-d` | 🇫🇷 Français | [cv-dmytro-palahin-fr-d.pdf](https://github.com/DmytroPalahin/cv-latex/raw/main/src/fr/cv-dmytro-palahin-fr-d.pdf) | [télécharger](https://github.com/DmytroPalahin/cv-latex/releases/latest/download/cv-dmytro-palahin-fr-d.pdf) |
+| `en` | 🇬🇧 English | [cv-dmytro-palahin-en.pdf](https://github.com/DmytroPalahin/cv-latex/raw/main/src/en/cv-dmytro-palahin-en.pdf) | [download](https://github.com/DmytroPalahin/cv-latex/releases/latest/download/cv-dmytro-palahin-en.pdf) |
+| `fr` | 🇫🇷 Français | [cv-dmytro-palahin-fr.pdf](https://github.com/DmytroPalahin/cv-latex/raw/main/src/fr/cv-dmytro-palahin-fr.pdf) | [télécharger](https://github.com/DmytroPalahin/cv-latex/releases/latest/download/cv-dmytro-palahin-fr.pdf) |
 
 The download buttons always serve the latest PDF from `main`; each release keeps a fixed copy of the CV for its version. All versions: **[Releases](https://github.com/DmytroPalahin/cv-latex/releases)**
 
@@ -162,11 +162,11 @@ cv-latex/
 │       └── links.yml                    # weekly check of the links of the CVs
 ├── src/
 │   ├── en/
-│   │   ├── cv-dmytro-palahin-en-d.tex   # CV source (English)
-│   │   └── cv-dmytro-palahin-en-d.pdf   # compiled CV
+│   │   ├── cv-dmytro-palahin-en.tex   # CV source (English)
+│   │   └── cv-dmytro-palahin-en.pdf   # compiled CV
 │   └── fr/
-│       ├── cv-dmytro-palahin-fr-d.tex   # CV source (French)
-│       └── cv-dmytro-palahin-fr-d.pdf   # compiled CV
+│       ├── cv-dmytro-palahin-fr.tex   # CV source (French)
+│       └── cv-dmytro-palahin-fr.pdf   # compiled CV
 ├── resources/
 │   ├── img/                             # README previews
 │   └── docs/                            # certificates (PDF)
@@ -220,16 +220,16 @@ make test       # lint and unit tests of the Python scripts
 `make help` lists every command and option. `make` only wraps `latexmk` and the Python scripts; the explicit form of a build, from the repository root, is:
 
 ```sh
-latexmk -pdf -cd -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en-d.tex
+latexmk -pdf -cd -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en.tex
 ```
 
 PDF to send, with a recruiter-friendly file name:
 
 ```sh
-latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en-d.tex
+latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-build -outdir=. src/en/cv-dmytro-palahin-en.tex
 ```
 
-`-cd` makes `latexmk` work from the folder of the source, so the PDF lands next to it. For French, use `src/fr` and the `fr-d` file names. More details in [CONTRIBUTING.md](CONTRIBUTING.md).
+`-cd` makes `latexmk` work from the folder of the source, so the PDF lands next to it. For French, use `src/fr` and the `fr` file names. More details in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
