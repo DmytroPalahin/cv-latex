@@ -1,0 +1,122 @@
+"""Links of the Markdown files of the repository.
+
+A relative link must open a file of the repository, and a link to a heading must find it.
+A link to this repository on GitHub (`.../raw/main/<path>`, a file of the latest release)
+must name a file that exists: a renamed CV breaks no download button unnoticed.
+"""
+
+from pathlib import Path
+import re
+import unicodedata
+from urllib.parse import unquote, urlsplit
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ["README.md", "README.fr.md", "CONTRIBUTING.md", "CHANGELOG.md"]
+REPOSITORY = "/DmytroPalahin/cv-latex/"
+CODE_BLOCK = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
+LINK = re.compile(r"\]\(([^)\s]+)\)|(?:href|src)=\"([^\"]+)\"")
+
+
+def prose(path: Path) -> str:
+    """Text of a Markdown file without its code blocks, where # starts a comment."""
+    return CODE_BLOCK.sub("", path.read_text(encoding="utf-8"))
+
+
+def anchor(heading: str) -> str:
+    """Anchor GitHub gives a heading: lower case, spaces as hyphens; only letters, marks,
+    digits, "_" and "-" are kept, so an emoji is dropped but its variation selector stays."""
+    kept = (
+        char
+        for char in heading.lower()
+        if char in " -" or unicodedata.category(char)[0] in "LMN" or char == "_"
+    )
+    return "".join(kept).replace(" ", "-")
+
+
+def anchors(path: Path) -> set[str]:
+    """Anchors of the headings of a Markdown file; a repeated heading gets -1, -2..."""
+    found: set[str] = set()
+    for heading in HEADING.findall(prose(path)):
+        base = name = anchor(heading)
+        number = 0
+        while name in found:
+            number += 1
+            name = f"{base}-{number}"
+        found.add(name)
+    return found
+
+
+def links(path: Path) -> list[str]:
+    """Targets of the Markdown links, images and HTML links of a file."""
+    return [markdown or html for markdown, html in LINK.findall(prose(path))]
+
+
+def target(link: str, source: Path) -> tuple[Path, str] | None:
+    """File of the repository a link points to, and its anchor; None for another site."""
+    parts = urlsplit(link)
+    if parts.scheme in {"http", "https"}:
+        path = unquote(parts.path)
+        if parts.netloc != "github.com" or not path.startswith(REPOSITORY):
+            return None
+        path = path.removeprefix(REPOSITORY)
+        for prefix in ("raw/main/", "blob/main/", "tree/main/"):
+            if path.startswith(prefix):
+                return ROOT / path.removeprefix(prefix), parts.fragment
+        if path.startswith("releases/latest/download/"):
+            # the release holds the PDFs of src/<lang>/ under their own names
+            name = Path(path).name
+            return next(ROOT.glob(f"src/*/{name}"), ROOT / "src" / name), ""
+        return None
+    if parts.scheme:  # mailto:, tel:
+        return None
+    file = source.parent / unquote(parts.path) if parts.path else source
+    return file, unquote(parts.fragment)
+
+
+def test_anchor_as_github_writes_it():
+    assert anchor("⚙️ Build locally") == "️-build-locally"
+    assert anchor("\U0001f680 CI/CD") == "-cicd"
+    assert anchor("After a change of a Python script (`scripts/`, `tests/`)") == (
+        "after-a-change-of-a-python-script-scripts-tests"
+    )
+
+
+@pytest.mark.parametrize("doc", DOCS)
+def test_links_to_the_repository_open(doc):
+    broken = []
+    for link in links(ROOT / doc):
+        found = target(link, ROOT / doc)
+        if found is None:
+            continue
+        file, fragment = found
+        if not file.exists():
+            broken.append(f"{link}: {file.relative_to(ROOT)} does not exist")
+        elif fragment and file.suffix == ".md" and fragment not in anchors(file):
+            broken.append(f"{link}: no heading of {file.name} has this anchor")
+    assert not broken, "\n".join(broken)
+
+
+def test_each_readme_links_to_the_other_language():
+    assert "README.fr.md" in links(ROOT / "README.md")
+    assert "README.md" in links(ROOT / "README.fr.md")
+
+
+def test_both_readmes_link_the_same_files():
+    """Same CVs, previews and certificates in English and in French."""
+
+    def offered(doc: str) -> set[Path]:
+        files = {
+            found[0]
+            for link in links(ROOT / doc)
+            if (found := target(link, ROOT / doc))
+        }
+        return {
+            file
+            for file in files
+            if file.relative_to(ROOT).parts[0] in {"src", "resources"}
+        }
+
+    assert offered("README.fr.md") == offered("README.md")
