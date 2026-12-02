@@ -5,6 +5,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- `README.fr.md`: the README in French, for recruiters (overview, stack, downloads, ATS, certificates, banner); its technical part links to the English README. A link at the top of each README switches the language
+- Pre-commit hooks (`.pre-commit-config.yaml`), installed once per clone with `make hooks`: YAML and TOML syntax, conflict markers, large files, private keys, end of file and trailing spaces (never in a `.tex`), Ruff and pytest at the versions of `uv.lock`, and a guard that keeps the private files of `.gitignore` out of a commit, even after `git add -f`. CI runs them on every file
+- `tests/test_docs.py`: every relative link of the Markdown files opens a file of the repository, every link to a heading finds it, the download links name existing PDFs, and both READMEs link the same CVs, previews and certificates
+- Dependabot: the `rev` of the pre-commit hooks, twice a month
+
+---
+
 ## [v3.0.1] - 2026-12-02
 
 ### Added
