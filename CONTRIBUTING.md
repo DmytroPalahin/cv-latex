@@ -231,7 +231,7 @@ These are run directly, when the case in the second column comes up. Those marke
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package pypdf`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
 | `uv add <package>` | a script needs a new package (`uv add --dev <package>`: a development tool; `uv remove <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
 | `uv python pin 3.13` | another Python version | **writes** `.python-version` |
-| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense) | `.venv` is created again from `uv.lock` |
+| `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense): see [Rebuilding the environment](#rebuilding-the-environment) | `.venv` is created again from `uv.lock` |
 
 #### Options of the scripts
 
@@ -434,6 +434,8 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
 | `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
+| `ModuleNotFoundError`, or import errors that make no sense | the environment is out of date or damaged: `uv sync`; if that is not enough, [rebuild it](#rebuilding-the-environment) |
+| `Failed to uninstall package … due to missing RECORD file` | files of `.venv` were changed by something other than uv, often the sync of a cloud folder: [rebuild the environment](#rebuilding-the-environment) |
 
 ### GitHub
 
@@ -443,3 +445,25 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
 | A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
+
+### Rebuilding the environment
+
+`.venv/` holds nothing of yours: uv creates it again from `uv.lock`, with the same versions. From the repository root:
+
+```sh
+rm -rf .venv   # 1. delete the environment
+uv sync        # 2. create it again from uv.lock
+```
+
+The hooks keep working: `make hooks` installed them for `.venv/bin/python`, which `uv sync` puts back. If the editor loses the interpreter, select `.venv/bin/python` again.
+
+In a folder synced by a cloud service (iCloud Drive, Dropbox, OneDrive), the thousands of files of `.venv` are synced too, and that can damage it. Keep the environment outside and leave a link named `.venv` in the repository; uv, the hooks and every `make` command follow the link:
+
+```sh
+rm -rf .venv                     # 1. delete the environment in the repository
+uv venv ~/.venvs/cv-latex        # 2. create a new one outside the synced folder
+ln -s ~/.venvs/cv-latex .venv    # 3. leave a link to it in the repository
+uv sync                          # 4. install the packages into it
+```
+
+With iCloud Drive, a folder whose name ends in `.nosync` is not synced: `uv venv .venv.nosync`, then `ln -s .venv.nosync .venv`, keeps the environment in the repository folder (`.gitignore` already lists both names).
