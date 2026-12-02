@@ -14,6 +14,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `tests/test_docs.py`: every relative link of the Markdown files opens a file of the repository, every link to a heading finds it, the download links name existing PDFs, and both READMEs link the same CVs, previews and certificates
 - Dependabot: the `rev` of the pre-commit hooks, twice a month
 
+### Changed
+
+- `CONTRIBUTING.md`: a contents line and five new sections: Automation (what runs where), Dependencies, Commit messages (emoji, type and scope), Changelog and releases (instead of Release workflow) and Troubleshooting. Troubleshooting takes over the table of failing commands and adds the cases of LaTeX, the editor, GitHub and the Python environment, kept outside a synced folder. Issues about the template and its tools are welcome; `README.md` and `README.fr.md` say so too
+
 ---
 
 ## [v3.0.1] - 2026-12-02
