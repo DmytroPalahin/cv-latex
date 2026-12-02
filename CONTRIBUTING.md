@@ -26,6 +26,8 @@ They are the base CV, with a Data Engineer / MLOps focus. For each application, 
 
 Offer-specific CVs (`src/other/`), older versions (`src/old/`), other variants, the personal photo, private application texts and the previous LinkedIn banner (`linkedin-banner/old/`) stay local: they are listed in `.gitignore`.
 
+The README is written twice: `README.md` in English, the page GitHub shows first, and `README.fr.md` in French, for recruiters; a link at the top of each switches the language. The French one translates the part a recruiter reads and links to the English one for the technical part. A change of the CVs, the stack or the certificates goes in both files: `make test` checks that both link the same CVs, previews and certificates, and that every link of the Markdown files opens.
+
 ---
 
 ## 🔧 Local development
