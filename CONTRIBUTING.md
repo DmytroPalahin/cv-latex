@@ -59,9 +59,9 @@ Steps 5 to 9 in one line: `make && make preview && make check && make ats && mak
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 11 | `make test` | lint, formatting and unit tests; nothing is modified | `All checks passed!`, `7 files already formatted`, `19 passed` |
+| 11 | `make test` | lint, formatting and unit tests; nothing is modified | `All checks passed!`, `8 files already formatted`, `26 passed` |
 | 12 | `uv run ruff check scripts tests` | only if step 11 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
-| 13 | `uv run ruff format scripts tests` | only if step 11 reports a file to reformat | `1 file reformatted, 6 files left unchanged` |
+| 13 | `uv run ruff format scripts tests` | only if step 11 reports a file to reformat | `1 file reformatted, 7 files left unchanged` |
 | 14 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 11 and 8 |
 
 #### When needed
@@ -217,9 +217,9 @@ These are run directly, when the case in the second column comes up. Those marke
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
 | `uv run ruff check scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
-| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 6 files left unchanged` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `19 passed` |
-| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 10 deselected` |
+| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 7 files left unchanged` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `26 passed` |
+| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 17 deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run python --version` | which Python the environment uses | `Python 3.12.x` |
 | `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v7.2.0`, `ruff v0.17.6 (group: dev)`... |
