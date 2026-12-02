@@ -5,6 +5,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- **Reserve** in the `.tex` sources: Go (Golang) in the Skills Reserve, as a DevOps item that fits on one line
+
+### Changed
+
+- PDF metadata: `AI Engineer` is no longer in `pdfkeywords`, since the page does not contain it (the warning of `make ats`)
+- `resources/img/`: previews regenerated from the current PDFs
+
+### Fixed
+
+- **Projects**: Ant Colony Optimization: the optimum is found on 500/500 *small* instances, the ones exact Held-Karp can solve
+- **Experience**: Ruff and BasedPyright replace Flake8 and Pyright, and the 10x speed-up is that of the pair; the line read as if BasedPyright were compared with Flake8
+- `make match`: the unit of a French data size (`500 Go`, `5 Mo`) is no longer read as a skill. The French CV no longer seemed to show the Go language on its page, and an offer that mentions `500 Go` no longer asked for it
+
+---
+
 ## [v3.0.0] - 2026-12-01
 
 ### Added
