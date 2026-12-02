@@ -189,7 +189,7 @@ The scripts of `scripts/` form a [uv](https://docs.astral.sh/uv/) project. Four 
 
 | File | Role | In git |
 | --- | --- | :---: |
-| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, pytest), the Ruff and pytest settings, and where the type checker of the editor (ty) finds the scripts | yes |
+| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, pytest, pre-commit), the Ruff and pytest settings, and where the type checker of the editor (ty) finds the scripts | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
 | `.python-version` | the Python version of the environment (3.12) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
@@ -198,7 +198,7 @@ Every command runs from the repository root. `uv run` first brings `.venv` in li
 
 #### `make` commands that run uv
 
-Four commands of `make` are shortcuts for a uv command: day to day, `make` is enough. None of them modifies a file.
+Five commands of `make` are shortcuts for a uv command: day to day, `make` is enough. Only `make hooks` may modify a file: when a hook repairs one.
 
 | `make` command | What it runs |
 | --- | --- |
@@ -206,6 +206,7 @@ Four commands of `make` are shortcuts for a uv command: day to day, `make` is en
 | `make links` | `uv run scripts/check_links.py <the two PDFs>` |
 | `make match OFFER=offer.txt` | `uv run scripts/match_offer.py offer.txt --cv <the en .tex> --cv <the fr .tex>` |
 | `make test` | `uv run ruff check --no-fix scripts tests`, then `uv run ruff format --check scripts tests`, then `uv run pytest -q` |
+| `make hooks` | `uv run pre-commit install`, then `uv run pre-commit run --all-files` |
 
 The other commands of `make` (`make`, `try`, `check`, `preview`, `banner`, `social`, `watch`, `clean`) do not use uv: they call `latexmk` and Poppler.
 
@@ -221,6 +222,8 @@ These are run directly, when the case in the second column comes up. Those marke
 | `uv run pytest` | the unit tests alone, with one line per test file | `26 passed` |
 | `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 17 deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
+| `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
+| `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
 | `uv run python --version` | which Python the environment uses | `Python 3.12.x` |
 | `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v7.2.0`, `ruff v0.17.6 (group: dev)`... |
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
