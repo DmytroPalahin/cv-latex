@@ -28,6 +28,8 @@ import unicodedata
 from cvtext import Line, normalise, source_lines
 
 SHORT = 2  # a spelling this short is matched with its case: Go, BI
+# A data size written the French way: "500 Go" is 500 gigabytes, not the Go language.
+DATA_SIZE: re.Pattern[str] = re.compile(pattern=r"\d\s*\+?\s*([KMGTP]o)(?![\w+#])")
 LINES_SHOWN = 4  # line numbers printed for a skill of the Reserve
 TIMES = "\u00d7"  # multiplication sign
 # Small words that tell a French text from an English one.
@@ -111,10 +113,14 @@ def find_skills(text: str, skills: dict[str, list[str]]) -> dict[str, list[int]]
     """Positions of every skill in ``text``.
 
     Longer spellings are searched first and each part of the text counts once, so that
-    "tableau de bord" (a dashboard) is not also counted as the tool Tableau.
+    "tableau de bord" (a dashboard) is not also counted as the tool Tableau. The unit of
+    a French data size ("500 Go", "5 Mo") is never a skill.
     """
     text = plain(text)
     taken = [False] * len(text)
+    for match in DATA_SIZE.finditer(text):
+        start, end = match.span(1)
+        taken[start:end] = [True] * (end - start)
     found: dict[str, list[int]] = {}
     spellings = [
         (spelling, name) for name, group in skills.items() for spelling in group
