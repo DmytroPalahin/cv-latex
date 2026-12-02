@@ -85,19 +85,7 @@ Steps 6 to 10 in one line: `make && make preview && make check && make ats && ma
 | `make watch` | repeats the test build on every save | it keeps running: stop it with Ctrl-C |
 | `make clean` | deletes the build files in `/tmp/latex-build` | `rm -rf "/tmp/latex-build"` |
 
-#### When a command fails
-
-A check that fails prints a line that starts with `FAIL:` or `error:`, and `make` ends with a line such as `make: *** [check] Error 1`.
-
-| Message | What to do |
-| --- | --- |
-| `FAIL: 2 pages, expected 1` | the CV no longer fits on one page: shorten a line or move one to the Reserve, then `make try` again |
-| `FAIL: … does not match its source, run 'make'` | the PDF is older than its `.tex`: run `make`, then `make check` again |
-| `FAIL: HTTP 404: the page does not exist`, in `make links` | the link printed on that line is dead: correct the address in both `.tex`, then `make` |
-| `error: 'uv' not found` (or `'pdfinfo'`) | a tool is missing: step 1 |
-| Ruff lists a problem, in `make test` | steps 13 and 14 |
-| `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
-| `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
+A command that fails prints a line that starts with `FAIL:` or `error:`: [Troubleshooting](#-troubleshooting) gives the fix for each message.
 
 ### Build
 
@@ -416,3 +404,33 @@ git push origin vX.Y.Z
 - The release holds `cv-dmytro-palahin-en.pdf`, `cv-dmytro-palahin-fr.pdf` and their previews, under the same names from one release to the next: the "Latest release" links of the README always point to the newest one
 - The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is pushed, release or not
 - A change that touches no CV (documentation, tooling) can wait in `[Unreleased]` for the next release
+
+---
+
+## 🩹 Troubleshooting
+
+A check that fails prints a line that starts with `FAIL:` or `error:`, and `make` ends with a line such as `make: *** [check] Error 1`.
+
+### The CV and its checks
+
+| Symptom | Cause and fix |
+| --- | --- |
+| `FAIL: 2 pages, expected 1` | the CV no longer fits on one page: shorten a line or move one to the Reserve, then `make try` again |
+| `FAIL: … does not match its source, run 'make'` | the PDF is older than its `.tex`: run `make`, then `make check` again |
+| `error: src/en/….tex did not compile (full log: …)` | a LaTeX error: the lines above give the file, the line number and the message; `make try V=1` shows the whole output of `latexmk` |
+| ``! LaTeX Error: File `enumitem.sty' not found`` | a LaTeX package is missing: `sudo tlmgr install enumitem` (TeX Live, MacTeX), or the MiKTeX console |
+| `error: 'latexmk' not found` | TeX is not installed, or not yet in the `PATH`: after installing MacTeX, open a new terminal (MacTeX adds `/Library/TeX/texbin`) |
+| `error: 'uv' not found` (or `'pdfinfo'`) | a tool is missing: step 1 of the [first run](#first-run-step-by-step) |
+| `FAIL: HTTP 404: the page does not exist`, in `make links` | the link printed on that line is dead: correct the address in both `.tex`, then `make` |
+| `warning: HTTP 403: not verified` (or `999`), in `make links` | the site refuses automated requests (LinkedIn, Udemy): not a failure. Open the link by hand from time to time |
+| `warning:` lines in `make ats` | not a failure: a keyword of `pdfkeywords` that the page does not contain, for example |
+
+### Python, the hooks and the editor
+
+| Symptom | Cause and fix |
+| --- | --- |
+| Ruff lists a problem, in `make test` | `uv run ruff check scripts tests` fixes what is safe, `uv run ruff format scripts tests` the formatting ([steps 13 and 14](#after-a-change-of-a-python-script-scripts-tests)) |
+| `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
+| `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
+| The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
+| `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
