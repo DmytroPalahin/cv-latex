@@ -378,28 +378,41 @@ A commit subject is one emoji for the type of the change, then the type with its
 
 ---
 
-## 🚀 Release workflow
+## 📓 Changelog and releases
+
+[CHANGELOG.md](CHANGELOG.md) lists what changes for a reader of the CV or a user of the template: the content of the CVs, the commands and checks, the layout of the repository. Its format is [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+- With each change, add a line under `## [Unreleased]`, in the group that fits: `Added`, `Changed`, `Fixed` (or `Removed`)
+- Write the line for someone who did not follow the work: what changed and why, in a sentence. The commits keep the details
+
+### Versions
+
+`MAJOR` for a new template or repository structure, `MINOR` for new content or sections, `PATCH` for wording and small fixes:
+
+| Version | Kind | Why |
+| --- | --- | --- |
+| `v3.0.0` | MAJOR | the base CVs are renamed: links to the former files stop working |
+| `v2.4.0` | MINOR | new checks and commands: `make ats`, `make links`, `make match`, the social preview |
+| `v2.3.0` | MINOR | the LinkedIn banner |
+| `v3.0.1` | PATCH | wording fixes in the CVs, a bug of `make match` |
+
+### Make a release
 
 ```sh
-# 1. Edit the .tex, rebuild the PDF, regenerate the preview, run the checks
+# 1. the CVs are built and pass every check
 make && make preview && make check && make ats && make links
-# 2. Add a "## [v2.0.1] - YYYY-MM-DD" section to CHANGELOG.md
-# 3. Commit and push
-git add .
-git commit -m "feat: <description>"
+# 2. in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD"
+# 3. commit and push
+git add CHANGELOG.md
+git commit -m "🚀 chore(release): vX.Y.Z"
 git push
-
-# 4. Publish a release
-git tag v2.0.1
-git push origin v2.0.1
-# -> GitHub Actions builds the PDFs and creates the release
+# 4. tag the release commit and push the tag
+git tag vX.Y.Z
+git push origin vX.Y.Z
+# -> GitHub Actions builds the PDFs and publishes the release
 ```
 
-- On every push or pull request that touches `src/en`, `src/fr`, the scripts or the workflow, CI checks that each CV fits on **one page**, that its **text is extractable** (name, title, Python, SQL, GitHub link), that **six text extractors read the same words** (`check_ats.py`), and warns if the **committed PDF is older** than its `.tex` source; a second job runs the pre-commit hooks, then lints and tests the scripts
-- A separate workflow, `links.yml`, checks the **links of the CVs** every Monday and whenever a PDF changes; Dependabot proposes the updates of the GitHub Actions, of the Python packages and of the pre-commit hooks twice a month (on the 1st and the 15th)
-- The release notes are the `CHANGELOG.md` section whose version matches the tag exactly (`## [v2.0.1] - ...`): add it before tagging
-- `README.fr.md` is the README in French, for recruiters; its technical part links to `README.md`. A change of the CVs, the stack or the certificates goes in both files: `make test` checks that both link the same CVs, previews and certificates, and that every link of the Markdown files opens
-- The README download buttons serve the PDFs from `main`, so they are up to date as soon as the new PDF is pushed
-- The release keeps the file names `cv-dmytro-palahin-en.pdf` / `cv-dmytro-palahin-fr.pdf`, so the "Latest release" links in the README always point to the newest release
-
-Versioning: `MAJOR` for a new template or repository structure, `MINOR` for new content or sections, `PATCH` for wording and small fixes.
+- The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag exactly (`## [v3.0.1] - 2026-12-02` for `v3.0.1`); without one, the release only links to the file
+- The release holds `cv-dmytro-palahin-en.pdf`, `cv-dmytro-palahin-fr.pdf` and their previews, under the same names from one release to the next: the "Latest release" links of the README always point to the newest one
+- The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is pushed, release or not
+- A change that touches no CV (documentation, tooling) can wait in `[Unreleased]` for the next release
