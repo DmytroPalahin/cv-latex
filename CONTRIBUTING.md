@@ -12,6 +12,8 @@ To reuse the template for your own CV, **fork** the repository and adapt it unde
 
 The rest of this document is the manual of the repository. It doubles as my own checklist.
 
+**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
+
 ---
 
 ## 📐 Naming conventions
