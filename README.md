@@ -125,6 +125,7 @@ The template is built so that applicant tracking systems read the CV the way a r
 | `make links` | [`check_links.py`](scripts/check_links.py) | Requests every web link of the PDFs: a page that no longer exists fails the check |
 | `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing |
 | `make test` | [`tests/`](tests) | Lint and formatting (Ruff) and unit tests (pytest) of the scripts; every link of the Markdown files opens |
+| `make hooks` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the git hooks run before each commit: Ruff and pytest, YAML and TOML syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
 
 The scripts form a small [uv](https://docs.astral.sh/uv/) project: [`pyproject.toml`](pyproject.toml) lists the packages and holds the Ruff and pytest settings, `uv.lock` pins every version, `.python-version` sets the Python version, and the first `uv run` creates the environment in `.venv`; the uv commands of the project are listed in [CONTRIBUTING.md](CONTRIBUTING.md#python-scripts-and-uv). `make match` works offline, on the text of the offer and the skills listed in [`skills.txt`](scripts/skills.txt); try it with `make match OFFER=scripts/example-offer.txt`.
 
@@ -190,6 +191,7 @@ cv-latex/
 │   └── example-offer.txt                # fictional offer to try make match
 ├── tests/                               # unit tests of the scripts and of the Markdown links (pytest)
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
+├── .pre-commit-config.yaml              # git hooks run before each commit (make hooks)
 ├── .python-version                      # Python version of the scripts, read by uv
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
@@ -218,6 +220,7 @@ make preview    # regenerate the README previews
 make banner     # LinkedIn banner: PNG and PDF, French and English, light and dark
 make social     # social preview of the repository: PNG, light and dark
 make test       # lint and unit tests of the Python scripts
+make hooks      # install the git hooks, once per clone: checks before each commit
 ```
 
 `make help` lists every command and option. `make` only wraps `latexmk` and the Python scripts; the explicit form of a build, from the repository root, is:
@@ -252,10 +255,11 @@ every Monday       ->  links of the CVs (links.yml)
 | Text is extractable: name, title, Python, SQL, GitHub link | `pdftotext` | ❌ fails the build |
 | The committed PDF matches its `.tex` source | `pdftotext` | ⚠️ warning |
 | Six text extractors read the same words, all of them words of the `.tex` source | [`check_ats.py`](scripts/check_ats.py) | ❌ fails the build |
+| Pre-commit hooks: YAML and TOML syntax, conflict markers, large files, private keys, private files, end of file and trailing spaces | [pre-commit](.pre-commit-config.yaml) | ❌ fails the build |
 | Lint, formatting and unit tests of the scripts; links of the Markdown files | Ruff, pytest | ❌ fails the build |
 | Every web link of the CVs opens ([`links.yml`](.github/workflows/links.yml): weekly, and when a PDF changes) | [`check_links.py`](scripts/check_links.py) | ❌ fails its own run |
 
-`make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages or the GitHub Actions used here have new versions.
+`make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages or the GitHub Actions used here have new versions.
 
 Create a release: add a `## [v2.0.0] - YYYY-MM-DD` section to [CHANGELOG.md](CHANGELOG.md), then
 
