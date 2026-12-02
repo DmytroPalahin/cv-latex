@@ -159,7 +159,7 @@ The same design gives the social preview of the repository, the card shown when 
 ```text
 cv-latex/
 ├── .github/
-│   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages
+│   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages, hooks
 │   └── workflows/
 │       ├── latex.yml                    # CI/CD: build and check the PDFs, release on tag
 │       └── links.yml                    # weekly check of the links of the CVs
@@ -259,7 +259,7 @@ every Monday       ->  links of the CVs (links.yml)
 | Lint, formatting and unit tests of the scripts; links of the Markdown files | Ruff, pytest | ❌ fails the build |
 | Every web link of the CVs opens ([`links.yml`](.github/workflows/links.yml): weekly, and when a PDF changes) | [`check_links.py`](scripts/check_links.py) | ❌ fails its own run |
 
-`make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages or the GitHub Actions used here have new versions.
+`make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.
 
 Create a release: add a `## [v2.0.0] - YYYY-MM-DD` section to [CHANGELOG.md](CHANGELOG.md), then
 
