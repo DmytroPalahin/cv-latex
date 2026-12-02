@@ -340,6 +340,44 @@ The repository depends on four kinds of things, each pinned and updated in its o
 
 ---
 
+## 💬 Commit messages
+
+A commit subject is one emoji for the type of the change, then the type with its scope in brackets, then a short summary in English, in the imperative:
+
+```text
+🐛 fix(cv): drop AI Engineer from the PDF keywords
+```
+
+| Emoji | Type | Use it for | Example |
+| :---: | --- | --- | --- |
+| ✨ | `feat` | new content in a CV or its Reserve, a new command or check | `✨ feat(reserve): add the sessions-indicator project` |
+| 🐛 | `fix` | a wrong fact or a misleading line in a CV, a bug in a script | `🐛 fix(cv): drop AI Engineer from the PDF keywords` |
+| ⚡ | `perf` | faster or lighter, same result | `⚡ perf(ats): read each PDF once` |
+| ♻️ | `refactor` | restructured code or files, same result | `♻️ refactor(cv): rename the base CVs without the -d suffix` |
+| ✅ | `test` | tests only | `✅ test(docs): check the links of the Markdown files` |
+| 📝 | `docs` | README, CONTRIBUTING, CHANGELOG, comments | `📝 docs(readme): add the README in French` |
+| 🎨 | `style` | layout of a source, no change of content | `🎨 style(cv): align the comments of the Reserve` |
+| 👷 | `build`, `ci` | rebuilt PDFs and previews, `Makefile`, dependencies, workflows | `👷 build(cv): rebuild the PDFs and the README previews` |
+| 🔧 | `chore` | configuration and housekeeping | `🔧 chore(git): refine the .gitattributes rules` |
+| 🚀 | `chore(release)` | a release commit | `🚀 chore(release): v3.0.1` |
+| ⏪ | `revert` | a revert | `⏪ revert(cv): restore the former link of the publication` |
+
+| Scope | What it covers |
+| --- | --- |
+| `cv`, `reserve` | the two `.tex` and their PDFs; the commented Reserve blocks of the `.tex` |
+| `preview`, `banner`, `social-preview` | the README previews, the LinkedIn banner, the social preview |
+| `ats`, `links`, `match`, `scripts`, `docs` | the scripts and their tests (`docs`: the test of the Markdown links) |
+| `readme`, `contributing`, `changelog` | the Markdown files |
+| `make`, `hooks`, `deps` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock` |
+| `latex`, `links`, `dependabot` | the workflows and `dependabot.yml` |
+
+- One topic per commit: several small commits rather than one large one. A change of the CV text, then its own `👷 build(cv)` commit for the rebuilt PDFs and previews
+- The same change in the English and the French CV goes in one commit
+- One emoji per commit, the same emoji for the same type every time. A breaking change, such as a renamed file that links point to, adds 💥 after the emoji: `♻️💥 refactor(cv): …`
+- Published history is never rewritten to change a message
+
+---
+
 ## 🚀 Release workflow
 
 ```sh
