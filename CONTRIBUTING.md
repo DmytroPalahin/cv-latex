@@ -304,6 +304,25 @@ uv run pre-commit uninstall          # git no longer runs them
 
 ---
 
+## 🤖 Automation
+
+The checks of the repository run in three places, each one a safety net for the one before:
+
+| When | What runs | Configured in |
+| --- | --- | --- |
+| Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
+| On a push to `main` or a pull request that touches the CVs, the scripts or the tooling | **Build EN** and **Build FR**: one page, extractable text, six text extractors, committed PDF up to date; **Scripts**: the hooks on every file, then `make test` | [`latex.yml`](.github/workflows/latex.yml) |
+| On a version tag (`v*.*.*`) | the same jobs, then **Release**: the PDFs, their previews and the notes of `CHANGELOG.md` | [`latex.yml`](.github/workflows/latex.yml) |
+| Every Monday, and when a PDF changes | every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
+| On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
+
+- The local commands repeat CI: `make check` and `make ats` the build jobs, `make test` and `make hooks` the Scripts job, `make links` the link check
+- In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
+- A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
+- Each workflow can also be started by hand from the **Actions** tab
+
+---
+
 ## 🚀 Release workflow
 
 ```sh
