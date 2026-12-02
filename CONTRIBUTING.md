@@ -247,6 +247,33 @@ uv run scripts/match_offer.py --help                                    # the op
 - `scripts/cvtext.py` holds what the scripts share: how a text is cut into words, and how a line of the `.tex` source reads on the page (`A{}WS` is AWS, `\B{text}` is text). A new LaTeX command that prints a character belongs in its `SYMBOLS` table
 - A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` and calls to Poppler are allowed in `scripts/` by the per-file rules of `pyproject.toml`
 
+### Pre-commit hooks
+
+```sh
+make hooks                           # once per clone: install the hooks, then run them on every file
+uv run pre-commit run --all-files    # every hook on every file, as CI does
+git commit --no-verify               # one commit without the hooks
+uv run pre-commit uninstall          # git no longer runs them
+```
+
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) lists what git runs before each commit, on the files of the commit:
+
+| Hook | What it checks | Repairs the file |
+| --- | --- | :---: |
+| `check-yaml`, `check-toml` | the syntax of the workflows, `dependabot.yml` and `pyproject.toml` | no |
+| `check-merge-conflict`, `check-case-conflict` | a `<<<<<<<` left in a file; two names that differ only by case (one file on macOS) | no |
+| `check-added-large-files` | a new file over 3 MB (the README previews weigh about 2.3 MB) | no |
+| `detect-private-key` | a private key (SSH, TLS) | no |
+| `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
+| `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
+| `pytest` | the unit tests, when the commit has a script, a test, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
+
+- A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
+- No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make check`)
+- The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
+- CI runs every hook on every file; Ruff and pytest there run through `make test`, the step after
+
 ---
 
 ## ✍️ Editing rules (ATS)
