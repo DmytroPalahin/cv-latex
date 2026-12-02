@@ -1,0 +1,65 @@
+# Checks that git runs before each commit, on the files of the commit. `make hooks` installs
+# them once per clone; CI runs them on every file of the repository.
+#
+# A hook that repairs a file (Ruff, end of file, trailing spaces) stops the commit: look at
+# the change, `git add` it and commit again. `git commit --no-verify` skips the hooks.
+# No hook modifies a .tex source: the CVs change by hand only.
+
+minimum_pre_commit_version: "4.7.0"
+
+repos:
+  # General checks of the pre-commit project. Dependabot updates `rev`.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml                     # workflows, dependabot.yml, this file
+      - id: check-toml                     # pyproject.toml
+      - id: check-merge-conflict           # <<<<<<< left in a file
+      - id: check-case-conflict            # cv.pdf and CV.pdf: one file on macOS
+      - id: check-added-large-files
+        args: [--maxkb=3072]               # the README previews weigh about 2.3 MB
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: \.tex$
+      - id: trailing-whitespace
+        exclude: \.tex$
+        args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
+
+  # Ruff and pytest with the versions of uv.lock, as `make test` and CI run them.
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check (fixes what is safe)
+        entry: uv run --quiet ruff check --fix
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: ruff-format
+        name: ruff format
+        entry: uv run --quiet ruff format
+        language: unsupported
+        types_or: [python, pyi]
+        require_serial: true
+      - id: pytest
+        name: pytest (unit tests and links of the Markdown files)
+        entry: uv run --quiet pytest -q
+        language: unsupported
+        files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$|.*\.md$)
+        pass_filenames: false
+
+  # The private files of .gitignore stay on this machine, even after `git add -f`.
+  - repo: local
+    hooks:
+      - id: private-files
+        name: private files stay out of the repository
+        entry: "private file, listed in .gitignore: unstage it with git restore --staged"
+        language: fail
+        files: |
+          (?x)^(
+            resources/img/photo\.png
+            | src/(old|other)/
+            | src/(en|fr)/other/
+            | academic-profil/profil-dmytro-palahin\.md
+            | linkedin-banner/old/
+            | (application|interview-prep|motivation-letter|prompt|recommendation-letter)/
+          )
