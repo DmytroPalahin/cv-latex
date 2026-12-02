@@ -196,6 +196,7 @@ cv-latex/
 ├── LICENSE
 ├── Makefile                             # local shortcuts: build, try, check, ats, links, match...
 ├── pyproject.toml                       # Python project: packages, Ruff and pytest settings
+├── README.fr.md                         # this page in French
 ├── README.md
 └── uv.lock                              # pinned versions of the Python packages
 ```
