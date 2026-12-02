@@ -5,7 +5,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
-## [Unreleased]
+## [v3.0.1] - 2026-12-02
 
 ### Added
 
