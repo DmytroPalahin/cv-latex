@@ -434,3 +434,12 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
 | `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
+
+### GitHub
+
+| Symptom | Cause and fix |
+| --- | --- |
+| The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
+| A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
+| A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
+| A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
