@@ -137,7 +137,7 @@ jobs:
           if-no-files-found: error
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 2 — Python scripts (scripts/): lint, formatting and unit tests
+  # JOB 2 — Python scripts (scripts/): lint, formatting and unit tests; pre-commit hooks
   # ─────────────────────────────────────────────────────────────────────────────
   scripts:
     name: "🐍 Scripts"
@@ -150,6 +150,11 @@ jobs:
 
       - name: Install uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+
+      - name: Pre-commit hooks, on every file
+        env:
+          SKIP: ruff-check,ruff-format,pytest   # run by make test, the next step
+        run: uv run pre-commit run --all-files --show-diff-on-failure
 
       - name: Lint, formatting and unit tests
         run: make test
