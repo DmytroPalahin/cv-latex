@@ -1,8 +1,16 @@
-# Contributing
+# 🤝 Contributing
 
-This repository contains my personal CV: external contributions are not expected.
+This repository holds my personal CV: its content is mine, so pull requests that change the CV are out of scope.
 
-If you want to reuse the template for your own CV, feel free to **fork** the repository and adapt it under the [MIT License](LICENSE).
+The template and the tools around it are open to everyone:
+
+- 🐛 a bug in a script, the `Makefile` or a workflow: open an issue
+- 💡 an idea for the template or the checks (ATS, links, job-offer matching): open an issue to discuss it
+- 📝 a typo or a broken link in the documentation
+
+To reuse the template for your own CV, **fork** the repository and adapt it under the [MIT License](LICENSE).
+
+The rest of this document is the manual of the repository. It doubles as my own checklist.
 
 ---
 
