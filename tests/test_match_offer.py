@@ -54,6 +54,11 @@ def test_one_and_two_letter_names():
     assert found("go to market, c'est") == set()
 
 
+def test_a_french_data_size_is_not_the_go_language():
+    assert found("migration de 500+ Go, au-delà de 5 Go, 1,5 Go/jour, 200 Mo") == set()
+    assert found("500 Go de données, développement en Go") == {"Go"}
+
+
 def test_language_of_the_offer():
     assert language_of("Vous développez les pipelines de données pour nous") == "fr"
     assert language_of("You will build the data pipelines for our team") == "en"
