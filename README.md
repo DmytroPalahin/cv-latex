@@ -261,11 +261,11 @@ every Monday       ->  links of the CVs (links.yml)
 
 `make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.
 
-Create a release: add a `## [v2.0.0] - YYYY-MM-DD` section to [CHANGELOG.md](CHANGELOG.md), then
+Create a release: in [CHANGELOG.md](CHANGELOG.md), rename `## [Unreleased]` to `## [vX.Y.Z] - YYYY-MM-DD`, commit, then tag that commit (every step: [CONTRIBUTING.md](CONTRIBUTING.md#-changelog-and-releases)):
 
 ```sh
-git tag v2.0.0
-git push origin v2.0.0
+git tag vX.Y.Z
+git push origin vX.Y.Z
 ```
 
 ---
