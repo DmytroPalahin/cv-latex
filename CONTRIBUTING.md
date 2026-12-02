@@ -311,7 +311,7 @@ git push origin v2.0.1
 # -> GitHub Actions builds the PDFs and creates the release
 ```
 
-- On every push or pull request that touches `src/en`, `src/fr`, the scripts or the workflow, CI checks that each CV fits on **one page**, that its **text is extractable** (name, title, Python, SQL, GitHub link), that **six text extractors read the same words** (`check_ats.py`), and warns if the **committed PDF is older** than its `.tex` source; a second job lints and tests the scripts
+- On every push or pull request that touches `src/en`, `src/fr`, the scripts or the workflow, CI checks that each CV fits on **one page**, that its **text is extractable** (name, title, Python, SQL, GitHub link), that **six text extractors read the same words** (`check_ats.py`), and warns if the **committed PDF is older** than its `.tex` source; a second job runs the pre-commit hooks, then lints and tests the scripts
 - A separate workflow, `links.yml`, checks the **links of the CVs** every Monday and whenever a PDF changes; Dependabot proposes the updates of the GitHub Actions and of the Python packages twice a month (on the 1st and the 15th)
 - The release notes are the `CHANGELOG.md` section whose version matches the tag exactly (`## [v2.0.1] - ...`): add it before tagging
 - The README download buttons serve the PDFs from `main`, so they are up to date as soon as the new PDF is pushed
