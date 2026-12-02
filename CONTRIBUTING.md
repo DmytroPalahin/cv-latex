@@ -256,9 +256,6 @@ uv run scripts/match_offer.py offer.txt --cv path/to/cv.tex --skills path/to/ski
 uv run scripts/match_offer.py --help                                    # the options of one script
 ```
 
-- `pyproject.toml`, `uv.lock` and `.python-version` are committed together: a change of one without the others gives a different environment on another machine
-- CI sets `UV_LOCKED=1`: uv then uses exactly the versions of `uv.lock`, and fails if the file no longer matches `pyproject.toml` (what `uv lock --check` tells locally)
-- After `uv lock --upgrade`, run `make test && make ats` before committing the new `uv.lock`: a new version of an extractor may read the PDFs differently. Dependabot proposes the same upgrade twice a month (on the 1st and the 15th), as a pull request that CI checks
 - With `fix = true` in the Ruff settings, `ruff check` repairs a file and exits 0: `make test` and CI run it with `--no-fix`, so that a problem fails the check instead of being hidden
 - `scripts/cvtext.py` holds what the scripts share: how a text is cut into words, and how a line of the `.tex` source reads on the page (`A{}WS` is AWS, `\B{text}` is text). A new LaTeX command that prints a character belongs in its `SYMBOLS` table
 - A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` and calls to Poppler are allowed in `scripts/` by the per-file rules of `pyproject.toml`
@@ -320,6 +317,26 @@ The checks of the repository run in three places, each one a safety net for the 
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
 - Each workflow can also be started by hand from the **Actions** tab
+
+---
+
+## 📦 Dependencies
+
+The repository depends on four kinds of things, each pinned and updated in its own place:
+
+| Kind | What | Pinned in | Updated with |
+| --- | --- | --- | --- |
+| TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
+| Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv | Homebrew on the machine; `apt` and `setup-uv` in CI | `brew upgrade poppler uv` |
+| Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, pytest, pre-commit | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks | the workflows (a version or a commit hash), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+
+- Add or remove a Python package with `uv add <package>` or `uv remove <package>` (`--dev` for a development tool): uv writes `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand
+- Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a different environment on another machine
+- CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches `pyproject.toml` (`uv lock --check` tells the same locally)
+- A missing LaTeX package stops the build with ``! LaTeX Error: File `enumitem.sty' not found``: install it with `sudo tlmgr install enumitem`, or from the MiKTeX console
+- Dependabot opens one pull request per group on the 1st and the 15th of the month. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
+- To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make test && make ats`, then commit `uv.lock` (`👷 build(deps): upgrade the Python packages`)
 
 ---
 
