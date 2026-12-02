@@ -40,29 +40,30 @@ For a first contact with the repository: every command, in the order to run it, 
 | 1 | `brew install poppler uv` | installs the tools of the checks; TeX itself is in [Prerequisites](#prerequisites) | `pdfinfo -v` and `uv --version` then print a version |
 | 2 | `make help` | lists every command and option | the list; nothing is built |
 | 3 | `uv sync` | creates `.venv`: Python and the packages of `uv.lock`. Optional: the first `make ats` does the same | `Resolved … packages`, then the packages it installs |
+| 4 | `make hooks` | installs the git hooks: before each commit, git checks the files of the commit (see [Pre-commit hooks](#pre-commit-hooks)) | `pre-commit installed at .git/hooks/pre-commit`, then one `Passed` line per hook (`Skipped` when no file concerns it) |
 
 #### After every change of a `.tex`
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 4 | `make try` | test build in `/tmp/latex-build/try`: nothing in the repository changes | `ok: 1 page(s)`, then `text: same as …` or the lines that changed (`-` before, `+` after) |
-| 5 | `make` | builds both PDFs next to their sources | `ok: src/en/cv-dmytro-palahin-en.pdf, 1 page(s)`, and the same line for `fr` |
-| 6 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en.png`, and the same line for `fr` |
-| 7 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
-| 8 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
-| 9 | `make links` | requests every web link of the PDFs (needs the network) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
-| 10 | `git add`, `git commit`, `git push` | publishes the change; CI repeats steps 7 and 8 | green runs in the **Actions** tab of GitHub |
+| 5 | `make try` | test build in `/tmp/latex-build/try`: nothing in the repository changes | `ok: 1 page(s)`, then `text: same as …` or the lines that changed (`-` before, `+` after) |
+| 6 | `make` | builds both PDFs next to their sources | `ok: src/en/cv-dmytro-palahin-en.pdf, 1 page(s)`, and the same line for `fr` |
+| 7 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en.png`, and the same line for `fr` |
+| 8 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
+| 9 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
+| 10 | `make links` | requests every web link of the PDFs (needs the network) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
+| 11 | `git add`, `git commit`, `git push` | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 | one `Passed` or `Skipped` line per hook, then green runs in the **Actions** tab of GitHub |
 
-Steps 5 to 9 in one line: `make && make preview && make check && make ats && make links`.
+Steps 6 to 10 in one line: `make && make preview && make check && make ats && make links`.
 
 #### After a change of a Python script (`scripts/`, `tests/`)
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 11 | `make test` | lint, formatting and unit tests; nothing is modified | `All checks passed!`, `8 files already formatted`, `26 passed` |
-| 12 | `uv run ruff check scripts tests` | only if step 11 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
-| 13 | `uv run ruff format scripts tests` | only if step 11 reports a file to reformat | `1 file reformatted, 7 files left unchanged` |
-| 14 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 11 and 8 |
+| 12 | `make test` | lint, formatting and unit tests; nothing is modified | `All checks passed!`, `8 files already formatted`, `26 passed` |
+| 13 | `uv run ruff check scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
+| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 7 files left unchanged` |
+| 15 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 12 and 9 |
 
 #### When needed
 
@@ -84,7 +85,9 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `FAIL: … does not match its source, run 'make'` | the PDF is older than its `.tex`: run `make`, then `make check` again |
 | `FAIL: HTTP 404: the page does not exist`, in `make links` | the link printed on that line is dead: correct the address in both `.tex`, then `make` |
 | `error: 'uv' not found` (or `'pdfinfo'`) | a tool is missing: step 1 |
-| Ruff lists a problem, in `make test` | steps 12 and 13 |
+| Ruff lists a problem, in `make test` | steps 13 and 14 |
+| `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
+| `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
 
 ### Build
 
