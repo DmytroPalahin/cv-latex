@@ -12,6 +12,7 @@ on:
       - 'pyproject.toml'
       - 'uv.lock'
       - 'Makefile'
+      - '.pre-commit-config.yaml'
       - '.github/workflows/latex.yml'
   pull_request:
     branches: [main]
@@ -23,6 +24,7 @@ on:
       - 'pyproject.toml'
       - 'uv.lock'
       - 'Makefile'
+      - '.pre-commit-config.yaml'
       - '.github/workflows/latex.yml'
   workflow_dispatch:              # manual run from the Actions tab
 
