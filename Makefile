@@ -40,7 +40,7 @@ $(error BUILD_DIR must be one absolute path without spaces, got '$(BUILD_DIR)')
 endif
 
 .DEFAULT_GOAL := all
-.PHONY: all build en fr try check ats links match preview banner social test watch clean help
+.PHONY: all build en fr try check ats links match preview banner social test hooks watch clean help
 
 # Shell functions shared by the recipes. Every recipe below is one shell script
 # that starts with $(SH); no comment may appear inside this block.
@@ -211,6 +211,13 @@ test:
 	$(UV) run --quiet ruff format --check scripts tests; \
 	$(UV) run --quiet pytest -q
 
+# Git hooks of .pre-commit-config.yaml, run by git before each commit: installed once per
+# clone, then run on every file of the repository.
+hooks:
+	@$(SH); need "$(UV)" "$$uv"; \
+	$(UV) run --quiet pre-commit install; \
+	$(UV) run --quiet pre-commit run --all-files
+
 # Rebuild the first CV of the list on every save, as a test build (stop with Ctrl-C).
 watch:
 	@$(SH); need "$(LATEXMK)" "install TeX Live or MacTeX"; \
@@ -235,6 +242,7 @@ help:
 	@echo "make banner     build the LinkedIn banner (PNG and PDF) in linkedin-banner/"
 	@echo "make social     build the social preview of the repository in social-preview/"
 	@echo "make test       lint and test the Python scripts of scripts/"
+	@echo "make hooks      install the git hooks (pre-commit) and run them on every file"
 	@echo "make watch      test build on every save (first CV of the list; L=fr for French)"
 	@echo "make clean      delete the build files in $(BUILD_DIR)"
 	@echo
