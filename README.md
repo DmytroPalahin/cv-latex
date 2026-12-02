@@ -272,8 +272,8 @@ git push origin vX.Y.Z
 
 ## 🤝 Contributing
 
-This is a personal CV repository: external contributions are not expected.
-Feel free to **fork** it and adapt the template for your own CV, see [CONTRIBUTING.md](CONTRIBUTING.md).
+The content of the CV is personal, so pull requests that change it are out of scope; an issue about a bug or an idea for the template and its tools is welcome.
+Feel free to **fork** the repository and adapt the template for your own CV: [CONTRIBUTING.md](CONTRIBUTING.md) is its manual.
 
 ## 📋 Changelog
 

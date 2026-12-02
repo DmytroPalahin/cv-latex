@@ -155,8 +155,8 @@ Le CV est écrit en LaTeX (pdfLaTeX) et vérifié par GitHub Actions : il tient 
 
 ## 🤝 Contributions
 
-Ce dépôt contient mon CV personnel : les contributions externes ne sont pas attendues.
-Libre à vous de **forker** le dépôt pour adapter le modèle à votre propre CV, voir [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
+Le contenu du CV est personnel : les pull requests qui le modifient ne sont pas acceptées, mais une issue sur un bug ou une idée pour le modèle et ses outils est la bienvenue.
+Libre à vous de **forker** le dépôt pour adapter le modèle à votre propre CV : [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais) en est le manuel.
 
 ## 📜 Licence
 
