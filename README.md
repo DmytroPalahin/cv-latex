@@ -6,6 +6,8 @@
 
 Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale Assurances · Paris, France
 
+**🇬🇧 English** · [🇫🇷 Français](README.fr.md)
+
 [![Build](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/cv-latex/latex.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/cv-latex/actions/workflows/latex.yml)
 [![Latest release](https://img.shields.io/github/v/release/DmytroPalahin/cv-latex?label=latest%20CV&color=008080)](https://github.com/DmytroPalahin/cv-latex/releases/latest)
 [![Last commit](https://img.shields.io/github/last-commit/DmytroPalahin/cv-latex?color=008080)](https://github.com/DmytroPalahin/cv-latex/commits/main)
