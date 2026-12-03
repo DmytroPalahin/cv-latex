@@ -1,6 +1,8 @@
 # ---- local configuration ----
 conf/**/local/**
 # (.gitkeep inside local/ is re-included by the last block of this file)
+# credentials files in any environment, like conf/base/credentials.yml (kedro)
+conf/**/*credentials*
 
 # ---- directories ----
 data/**
@@ -38,11 +40,16 @@ Icon[^[:alnum:]]
 
 # ---- windows ----
 # (Thumbs.db and ehthumbs.db are covered by *.db in the pycharm block)
-Desktop.ini
+[Dd]esktop.ini
 $RECYCLE.BIN/
 *.cab
 *.lnk
 *.stackdump
+# installer packages
+*.msi
+*.msix
+*.msm
+*.msp
 
 # ---- linux ----
 *~
@@ -145,6 +152,13 @@ local_settings.py
 db.sqlite3-journal
 *.sqlite
 *.sqlite3
+# side files of an open sqlite database (write-ahead log and shared memory)
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
 .static_storage/
 .media/
 .media_storage/
@@ -165,8 +179,10 @@ target/
 # ---- jupyter notebook ----
 .ipynb_checkpoints
 .virtual_documents/
-# all notebooks are ignored on purpose; delete the next line to version .ipynb files
+# uncomment to leave every notebook out of the repository
 # notebooks/**
+# session cache of marimo notebooks
+__marimo__/
 
 # ---- ipython ----
 profile_default/
@@ -176,7 +192,8 @@ ipython_config.py
 # .python-version
 
 # ---- celery ----
-celerybeat-schedule
+# (the schedule file gets a suffix such as .db, .dir or .dat, depending on the backend)
+celerybeat-schedule*
 
 # ---- sageMath ----
 .sage-mathcloud/
@@ -209,10 +226,13 @@ dmypy.json
 .pytest_cache/
 
 # ---- kedro-viz ----
-stats.json
+# anchored to the repo root, where kedro runs: kedro-viz before 9.2 wrote
+# stats.json there (newer versions write it to .viz/); other files with these
+# names in subfolders stay tracked
+/stats.json
 .viz
-post_init_vars
-vars.json
+/post_init_vars
+/vars.json
 
 # ---- pyre ----
 .pyre/
@@ -220,6 +240,8 @@ vars.json
 # ---- vscode ----
 .vscode
 *.code-workspace
+# temporary file of the Code Runner extension
+tempCodeRunnerFile.*
 .classpath
 .project
 .settings/
@@ -251,6 +273,15 @@ l10n/bundle.l10n.json
 *.fls
 *.out
 *.toc
+*.dvi
+*-converted-to.*
+*.synctex
+*.synctex(busy)
+*.synctex.gz(busy)
+*.bbl-SAVE-ERROR
+*.bcf-SAVE-ERROR
+*.thm
+*.tdo
 *.gz
 # (*.gz also covers *.synctex.gz; *.log is in the temp block)
 *.lof
@@ -275,7 +306,7 @@ _minted*/
 *.lol
 *.auxlock
 *-blx.bib
-# (report/report.pdf itself is committed, for readers)
+# (the PDF itself is not ignored: commit it if readers need it)
 
 # ---- temp ----
 *.tmp
@@ -291,6 +322,9 @@ _minted*/
 tmp/
 temp/
 
+# ---- link checker cache ----
+.lycheecache
+
 # ---- other ----
 screenlog*
 
@@ -299,6 +333,9 @@ screenlog*
 
 # ---- vercel ----
 .vercel
+
+# ---- vendored dependencies (go, php, ruby) ----
+# (delete the line if the project commits its vendor/ directory)
 vendor/
 
 # ---- dependencies and build cache ----
@@ -306,6 +343,9 @@ vendor/
 .svelte-kit/
 .parcel-cache/
 storybook-static/
+.output/
+.vite/
+vite.config.*.timestamp-*
 
 # ---- test results ----
 /playwright-report/
@@ -339,7 +379,8 @@ pom.xml.versionsBackup
 pom.xml.next
 release.properties
 
-# ---- build trees (the CMake presets build into build/<preset>) ----
+# ---- cmake build trees ----
+# (CMake presets that build into build/<preset> are covered by build/ in the packaging block)
 /build-*/
 /install/
 /cmake-build-*/
@@ -378,7 +419,8 @@ next-env.d.ts
 .stylelintcache
 .pnpm-store/
 
-# ---- compiled files ----
+# ---- archives ----
+# (*.gz is in the latex block, *.tgz in the temp block)
 *.zip
 
 # ---- debug ----
@@ -404,9 +446,16 @@ service-account*.json
 secrets/
 .envrc
 .direnv/
+.pypirc
+**/.streamlit/secrets.toml
+# private environment of the JetBrains HTTP client
+http-client.private.env.json
 
 # ---- terraform / IaC ----
 # (keep .terraform.lock.hcl committed)
+# CLI configuration, may hold API tokens
+.terraformrc
+terraform.rc
 .terraform/
 *.tfstate
 *.tfstate.*
@@ -430,8 +479,9 @@ pgdata/
 postgres-data/
 
 # ---- data / ml tooling ----
-# experiment and dataset folders, anchored to the repo root (like data/)
+# mlflow writes mlruns/ wherever it is started, so it matches at any depth
 mlruns/
+# dataset folders, anchored to the repo root (like data/)
 /dataset/
 /exploration/
 /labels
@@ -447,6 +497,9 @@ mlruns/
 *.pth
 *.ckpt
 *.safetensors
+# local duckdb databases and their write-ahead log
+*.duckdb
+*.duckdb.wal
 # optional, if data files must never be committed:
 # *.parquet
 # *.csv
@@ -462,6 +515,11 @@ metastore_db/
 dbt_packages/
 dbt_modules/
 .user.yml
+# databricks asset bundles (local deployment state)
+.databricks/
+# hydra writes a run folder wherever it is started; uncomment if the project uses hydra
+# outputs/
+# multirun/
 
 # ---- ai assistants (local-only state) ----
 CLAUDE.local.md
@@ -474,7 +532,7 @@ CLAUDE.local.md
 # package-lock.json, pnpm-lock.yaml, Pipfile.lock, composer.lock and uv.lock are NOT ignored:
 # applications should commit their lockfiles (npm ci / CI caches need them)
 
-# ---- keep git (must stay last, later rules would override it) ----
+# ---- .gitkeep (must stay last: a later rule would override it) ----
 !.gitkeep
 
 # ---- cv-latex ----
