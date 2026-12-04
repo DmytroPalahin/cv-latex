@@ -147,7 +147,8 @@ def read_offer(path: str) -> str:
                 "error: 'pdftotext' not found: install Poppler to read a PDF offer"
             )
         command = ["pdftotext", str(file), "-"]
-        return subprocess.run(
+        # S603: Poppler reads the offer named on the command line
+        return subprocess.run(  # noqa: S603
             command, capture_output=True, text=True, check=True
         ).stdout
     return file.read_text(encoding="utf-8")
