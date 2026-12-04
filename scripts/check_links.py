@@ -60,8 +60,13 @@ def parse_pdfinfo_urls(output: str) -> list[str]:
 
 
 def links_of(pdf: Path) -> list[str]:
-    done = subprocess.run(
-        ["pdfinfo", "-url", str(pdf)], capture_output=True, text=True, check=True
+    # S603, S607: Poppler is found through PATH, like every tool of the Makefile,
+    # and reads a PDF named on the command line
+    done = subprocess.run(  # noqa: S603
+        ["pdfinfo", "-url", str(pdf)],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return parse_pdfinfo_urls(done.stdout)
 

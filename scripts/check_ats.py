@@ -63,8 +63,10 @@ HEADING: re.Pattern[str] = re.compile(
 
 
 def read_poppler(pdf: Path) -> str:
-    done: subprocess.CompletedProcess[str] = subprocess.run(
-        args=["pdftotext", str(object=pdf), "-"],
+    # S603, S607: Poppler is found through PATH, like every tool of the Makefile,
+    # and reads a PDF named on the command line
+    done: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: S603
+        args=["pdftotext", str(object=pdf), "-"],  # noqa: S607
         capture_output=True,
         text=True,
         check=True,
@@ -97,7 +99,10 @@ def read_pdfium(pdf: Path) -> str:
 
 def poppler_version() -> str:
     done = subprocess.run(
-        ["pdftotext", "-v"], capture_output=True, text=True, check=False
+        ["pdftotext", "-v"],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=False,
     )
     found = re.search(r"version (\S+)", done.stderr + done.stdout)
     return found.group(1) if found else "?"
@@ -269,9 +274,8 @@ def read_with_all(pdf: Path) -> list[Reading]:
         try:
             reading.text = squeeze(normalise(function(pdf)))
             reading.words = words_of(reading.text)
-        except (
-            Exception
-        ) as error:  # an extractor that crashes is a failed check, not a crash
+        # BLE001: an extractor that crashes is a failed check, not a crash
+        except Exception as error:  # noqa: BLE001
             reading.error = f"{type(error).__name__}: {error}"
         readings.append(reading)
     return readings

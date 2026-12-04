@@ -72,8 +72,8 @@ Steps 6 to 10 in one line: `make && make preview && make check && make ats && ma
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 12 | `make test` | lint, formatting and unit tests; nothing is modified | `All checks passed!`, `8 files already formatted`, `26 passed` |
-| 13 | `uv run ruff check scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
+| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `8 files already formatted`, `All checks passed!` (ty), `26 passed` |
+| 13 | `uv run ruff check --fix scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
 | 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 7 files left unchanged` |
 | 15 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 12 and 9 |
 
@@ -192,7 +192,7 @@ The scripts of `scripts/` form a [uv](https://docs.astral.sh/uv/) project. Four 
 
 | File | Role | In git |
 | --- | --- | :---: |
-| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, pytest, pre-commit), the Ruff and pytest settings, and where the type checker of the editor (ty) finds the scripts | yes |
+| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, ty, pytest, pre-commit) and their settings | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
 | `.python-version` | the Python version of the environment (3.12) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
@@ -208,7 +208,7 @@ Five commands of `make` are shortcuts for a uv command: day to day, `make` is en
 | `make ats` | `uv run scripts/check_ats.py --pages 1 <the two PDFs>` |
 | `make links` | `uv run scripts/check_links.py <the two PDFs>` |
 | `make match OFFER=offer.txt` | `uv run scripts/match_offer.py offer.txt --cv <the en .tex> --cv <the fr .tex>` |
-| `make test` | `uv run ruff check --no-fix scripts tests`, then `uv run ruff format --check scripts tests`, then `uv run pytest -q` |
+| `make test` | `uv run ruff check scripts tests`, then `uv run ruff format --check scripts tests`, then `uv run ty check`, then `uv run pytest -q` |
 | `make hooks` | `uv run pre-commit install`, then `uv run pre-commit run --all-files` |
 
 The other commands of `make` (`make`, `try`, `check`, `preview`, `banner`, `social`, `watch`, `clean`) do not use uv: they call `latexmk` and Poppler.
@@ -220,9 +220,11 @@ These are run directly, when the case in the second column comes up. Those marke
 | Command | When | What to expect |
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
-| `uv run ruff check scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
+| `uv run ruff check --fix scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 7 files left unchanged` |
+| `uv run ty check` | the types alone | `All checks passed!` |
 | `uv run pytest` | the unit tests alone, with one line per test file | `26 passed` |
+| `uv run pytest --cov` | which lines of the scripts the tests run | `26 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
 | `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 17 deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
@@ -246,9 +248,11 @@ uv run scripts/match_offer.py offer.txt --cv path/to/cv.tex --skills path/to/ski
 uv run scripts/match_offer.py --help                                    # the options of one script
 ```
 
-- With `fix = true` in the Ruff settings, `ruff check` repairs a file and exits 0: `make test` and CI run it with `--no-fix`, so that a problem fails the check instead of being hidden
+- `ruff check` only reports: `make test` and CI never modify a file. `ruff check --fix` repairs what is safe (the `ruff-check` hook runs it that way)
+- The Ruff rules of `pyproject.toml` are those of my uv template, the same in every Python project of mine and in my editor: they are not adapted here. An exception for one line is written on that line, with its reason above (`# noqa: S603` on a call to Poppler)
+- pytest turns every warning into an error (`filterwarnings`). A warning that comes from a package, not from the scripts, gets its own `ignore` line there, as PyMuPDF has
 - `scripts/cvtext.py` holds what the scripts share: how a text is cut into words, and how a line of the `.tex` source reads on the page (`A{}WS` is AWS, `\B{text}` is text). A new LaTeX command that prints a character belongs in its `SYMBOLS` table
-- A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` and calls to Poppler are allowed in `scripts/` by the per-file rules of `pyproject.toml`
+- A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` is allowed in `scripts/` by the per-file rules of `pyproject.toml`; a call to Poppler carries `# noqa: S603` (and `S607` for the name of the tool), as in the existing scripts
 
 ### Pre-commit hooks
 
@@ -269,13 +273,14 @@ uv run pre-commit uninstall          # git no longer runs them
 | `detect-private-key` | a private key (SSH, TLS) | no |
 | `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
+| `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
 | `pytest` | the unit tests, when the commit has a script, a test, `pyproject.toml`, `uv.lock` or a Markdown file | no |
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
 - No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make check`)
-- The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
-- CI runs every hook on every file; Ruff and pytest there run through `make test`, the step after
+- The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff, ty and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
+- CI runs every hook on every file; Ruff, ty and pytest there run through `make test`, the step after
 
 ---
 
@@ -318,7 +323,7 @@ The repository depends on four kinds of things, each pinned and updated in its o
 | --- | --- | --- | --- |
 | TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
 | Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv | Homebrew on the machine; `apt` and `setup-uv` in CI | `brew upgrade poppler uv` |
-| Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, pytest, pre-commit | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
 | GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks | the workflows (a version or a commit hash), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
 - Add or remove a Python package with `uv add <package>` or `uv remove <package>` (`--dev` for a development tool): uv writes `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand
@@ -431,7 +436,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 
 | Symptom | Cause and fix |
 | --- | --- |
-| Ruff lists a problem, in `make test` | `uv run ruff check scripts tests` fixes what is safe, `uv run ruff format scripts tests` the formatting ([steps 13 and 14](#after-a-change-of-a-python-script-scripts-tests)) |
+| Ruff lists a problem, in `make test` | `uv run ruff check --fix scripts tests` fixes what is safe, `uv run ruff format scripts tests` the formatting ([steps 13 and 14](#after-a-change-of-a-python-script-scripts-tests)) |
 | `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
 | `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |

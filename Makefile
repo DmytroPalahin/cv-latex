@@ -203,12 +203,13 @@ social:
 	@BUILD_DIR="$(BUILD_DIR)/social-preview" LATEXMK="$(LATEXMK)" \
 	  sh social-preview/build.sh "$(THEME)"
 
-# The Python scripts themselves: lint, formatting and unit tests (settings in pyproject.toml).
-# --no-fix: report a problem instead of fixing it, as CI must.
+# The Python scripts themselves: lint, formatting, types and unit tests (settings in
+# pyproject.toml). Nothing is modified: a problem is reported, as in CI.
 test:
 	@$(SH); need "$(UV)" "$$uv"; \
-	$(UV) run --quiet ruff check --no-fix scripts tests; \
+	$(UV) run --quiet ruff check scripts tests; \
 	$(UV) run --quiet ruff format --check scripts tests; \
+	$(UV) run --quiet ty check; \
 	$(UV) run --quiet pytest -q
 
 # Git hooks of .pre-commit-config.yaml, run by git before each commit: installed once per
@@ -241,7 +242,7 @@ help:
 	@echo "make preview    regenerate the README previews in $(PREVIEW_DIR)/"
 	@echo "make banner     build the LinkedIn banner (PNG and PDF) in linkedin-banner/"
 	@echo "make social     build the social preview of the repository in social-preview/"
-	@echo "make test       lint and test the Python scripts of scripts/"
+	@echo "make test       lint, type-check and test the Python scripts of scripts/"
 	@echo "make hooks      install the git hooks (pre-commit) and run them on every file"
 	@echo "make watch      test build on every save (first CV of the list; L=fr for French)"
 	@echo "make clean      delete the build files in $(BUILD_DIR)"

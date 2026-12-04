@@ -5,6 +5,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
+## [Unreleased]
+
+### Changed
+
+- Python tooling aligned with my uv template: its Ruff rules, unchanged (33 rule groups instead of 16, no `fix = true`), the same as in my editor; pytest 9 with its native `[tool.pytest]` table, strict mode and import mode `importlib`. Every warning is an error, except the one PyMuPDF emits while it is imported
+- `make test`, the pre-commit hooks and CI also check the types, with ty (`uv run ty check`); `pytest-cov` is installed, for `uv run pytest --cov`
+- Scripts: the calls to Poppler and the catch-all `except` of `check_ats.py` carry a `# noqa` on their line, in place of per-file exceptions in `pyproject.toml`
+
+---
+
 ## [v3.1.0] - 2026-12-02
 
 ### Added
