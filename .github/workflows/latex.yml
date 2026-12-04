@@ -14,18 +14,8 @@ on:
       - 'Makefile'
       - '.pre-commit-config.yaml'
       - '.github/workflows/latex.yml'
-  pull_request:
-    branches: [main]
-    paths:
-      - 'src/en/**'
-      - 'src/fr/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'Makefile'
-      - '.pre-commit-config.yaml'
-      - '.github/workflows/latex.yml'
+  pull_request:                   # every pull request, without path filters: the ruleset of
+    branches: [main]              # main requires the CI job below, which must report on each one
   workflow_dispatch:              # manual run from the Actions tab
 
 permissions:
@@ -160,7 +150,30 @@ jobs:
         run: make test
 
   # ─────────────────────────────────────────────────────────────────────────────
-  # JOB 3 — Create the GitHub Release (only on git tag push: v*.*.*)
+  # JOB 3 — One result for the whole run: the check required to merge into main
+  # ─────────────────────────────────────────────────────────────────────────────
+  ci:
+    name: "CI"                  # named in .github/rulesets/main.json: both change together
+    needs: [build, scripts]
+    if: always()                # also when a job above failed or was cancelled
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::a job of this run did not pass: $result"
+              exit 1
+            fi
+          done
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 4 — Create the GitHub Release (only on git tag push: v*.*.*)
   # ─────────────────────────────────────────────────────────────────────────────
   release:
     name: "🚀 Release"          # static: GitHub does not evaluate expressions in the name of a skipped job
