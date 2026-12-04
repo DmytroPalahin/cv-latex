@@ -47,10 +47,10 @@ repos:
         files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (unit tests and links of the Markdown files)
+        name: pytest (unit tests, links of the Markdown files, rulesets)
         entry: uv run --quiet pytest -q
         language: unsupported
-        files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$|.*\.md$)
+        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|pyproject\.toml$|uv\.lock$|.*\.md$)
         pass_filenames: false
 
   # The private files of .gitignore stay on this machine, even after `git add -f`.
