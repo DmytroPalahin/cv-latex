@@ -160,6 +160,7 @@ The same design gives the social preview of the repository, the card shown when 
 cv-latex/
 ├── .github/
 │   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages, hooks
+│   ├── rulesets/                        # rules of GitHub for main and the release tags
 │   └── workflows/
 │       ├── latex.yml                    # CI/CD: build and check the PDFs, release on tag
 │       └── links.yml                    # weekly check of the links of the CVs
@@ -241,7 +242,7 @@ latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-bui
 
 ## 🚀 CI/CD
 
-GitHub Actions ([`latex.yml`](.github/workflows/latex.yml)) compiles the English and French CVs in parallel whenever their sources, the scripts or the workflow change, and publishes a release for every version tag. It can also be started by hand from the **Actions** tab.
+GitHub Actions ([`latex.yml`](.github/workflows/latex.yml)) compiles the English and French CVs in parallel on every pull request, and on `main` whenever their sources, the scripts or the workflow change; it publishes a release for every version tag. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). It can also be started by hand from the **Actions** tab.
 
 ```text
 push / PR to main  ->  build EN + FR  ->  checks  ->  artifacts: PDF + PNG preview (30 days)
@@ -261,7 +262,7 @@ every Monday       ->  links of the CVs (links.yml)
 
 `make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.
 
-Create a release: in [CHANGELOG.md](CHANGELOG.md), rename `## [Unreleased]` to `## [vX.Y.Z] - YYYY-MM-DD`, commit, then tag that commit (every step: [CONTRIBUTING.md](CONTRIBUTING.md#-changelog-and-releases)):
+Create a release: in [CHANGELOG.md](CHANGELOG.md), rename `## [Unreleased]` to `## [vX.Y.Z] - YYYY-MM-DD`, merge that change through a pull request, then tag `main` (every step: [CONTRIBUTING.md](CONTRIBUTING.md#-changelog-and-releases)):
 
 ```sh
 git tag vX.Y.Z

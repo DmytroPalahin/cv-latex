@@ -148,7 +148,7 @@ Le CV est écrit en LaTeX (pdfLaTeX) et vérifié par GitHub Actions : il tient 
 - [Structure du projet](README.md#-project-structure)
 - [Compiler en local](README.md#%EF%B8%8F-build-locally)
 - [CI/CD](README.md#-cicd) : compilation, vérifications et releases
-- [CONTRIBUTING.md](CONTRIBUTING.md) : toutes les commandes pas à pas, uv, hooks pre-commit, règles de rédaction ATS, dépendances, messages de commit, releases et dépannage
+- [CONTRIBUTING.md](CONTRIBUTING.md) : toutes les commandes pas à pas, uv, hooks pre-commit, règles de rédaction ATS, protection de `main`, dépendances, messages de commit, releases et dépannage
 - [CHANGELOG.md](CHANGELOG.md) : l'historique des versions
 
 ---

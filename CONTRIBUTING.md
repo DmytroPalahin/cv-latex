@@ -12,7 +12,7 @@ To reuse the template for your own CV, **fork** the repository and adapt it unde
 
 The rest of this document is the manual of the repository. It doubles as my own checklist.
 
-**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
+**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
 
 ---
 
@@ -64,7 +64,7 @@ For a first contact with the repository: every command, in the order to run it, 
 | 8 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
 | 9 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
 | 10 | `make links` | requests every web link of the PDFs (needs the network) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
-| 11 | `git add`, `git commit`, `git push` | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 | one `Passed` or `Skipped` line per hook, then green runs in the **Actions** tab of GitHub |
+| 11 | a branch, `git commit`, `git push`, a pull request ([the five commands](#-branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
 
 Steps 6 to 10 in one line: `make && make preview && make check && make ats && make links`.
 
@@ -72,9 +72,9 @@ Steps 6 to 10 in one line: `make && make preview && make check && make ats && ma
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `8 files already formatted`, `All checks passed!` (ty), `26 passed` |
+| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `9 files already formatted`, `All checks passed!` (ty), `30 passed` |
 | 13 | `uv run ruff check --fix scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
-| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 7 files left unchanged` |
+| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 8 files left unchanged` |
 | 15 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 12 and 9 |
 
 #### When needed
@@ -221,11 +221,11 @@ These are run directly, when the case in the second column comes up. Those marke
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
 | `uv run ruff check --fix scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
-| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 7 files left unchanged` |
+| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 8 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `26 passed` |
-| `uv run pytest --cov` | which lines of the scripts the tests run | `26 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
-| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 17 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `30 passed` |
+| `uv run pytest --cov` | which lines of the scripts the tests run | `30 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
+| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 21 deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
@@ -274,7 +274,7 @@ uv run pre-commit uninstall          # git no longer runs them
 | `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
-| `pytest` | the unit tests, when the commit has a script, a test, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, `pyproject.toml`, `uv.lock` or a Markdown file | no |
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
@@ -303,7 +303,7 @@ The checks of the repository run in three places, each one a safety net for the 
 | When | What runs | Configured in |
 | --- | --- | --- |
 | Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
-| On a push to `main` or a pull request that touches the CVs, the scripts or the tooling | **Build EN** and **Build FR**: one page, extractable text, six text extractors, committed PDF up to date; **Scripts**: the hooks on every file, then `make test` | [`latex.yml`](.github/workflows/latex.yml) |
+| On every pull request, and on a push to `main` that touches the CVs, the scripts or the tooling | **Build EN** and **Build FR**: one page, extractable text, six text extractors, committed PDF up to date; **Scripts**: the hooks on every file, then `make test`; **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`latex.yml`](.github/workflows/latex.yml) |
 | On a version tag (`v*.*.*`) | the same jobs, then **Release**: the PDFs, their previews and the notes of `CHANGELOG.md` | [`latex.yml`](.github/workflows/latex.yml) |
 | Every Monday, and when a PDF changes | every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
 | On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
@@ -312,6 +312,44 @@ The checks of the repository run in three places, each one a safety net for the 
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
 - Each workflow can also be started by hand from the **Actions** tab
+
+---
+
+## 🔒 Branch and tag rules
+
+Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-other-features-in-your-repository/managing-rulesets/about-rulesets) of GitHub protect the repository. The files of [`.github/rulesets/`](.github/rulesets) are the reference; GitHub holds a copy of each.
+
+| Ruleset | Applies to | What it enforces |
+| --- | --- | --- |
+| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed; its commits are signed; no force push, no deletion |
+| [`release-tags.json`](.github/rulesets/release-tags.json) | the tags `v*` | a release tag is never moved or deleted |
+
+A change therefore takes the same path, whoever makes it:
+
+```sh
+git switch -c docs/fix-a-link          # 1. a branch, named <type>/<what>
+git add README.md
+git commit -m "📝 docs(readme): fix a link"
+git push -u origin docs/fix-a-link     # 2. the branch on GitHub
+gh pr create --fill                    # 3. the pull request: CI starts
+gh pr merge --merge --delete-branch    # 4. once CI is green: merge, delete the branch
+git switch main && git pull            # 5. main, with the merge
+```
+
+- `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with `git switch -c <branch>`
+- **CI** is the last job of [`latex.yml`](.github/workflows/latex.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request
+- The owner can merge a pull request before its checks pass (bypass "for pull requests only"): for an emergency, not as a habit
+- A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase and merge" is switched off: GitHub cannot sign the commits it rewrites
+- GitHub deletes the branch of a merged pull request (setting **Automatically delete head branches**)
+- A release tag that points to the wrong commit is not moved: the fix gets the next `PATCH` version
+
+To change a rule: edit the file, merge it, then send it to GitHub.
+
+```sh
+gh api repos/DmytroPalahin/cv-latex/rulesets --jq '.[] | "\(.id) \(.name)"'                       # the id of each ruleset
+gh api -X PUT repos/DmytroPalahin/cv-latex/rulesets/<id> --input .github/rulesets/main.json     # update one
+gh api -X POST repos/DmytroPalahin/cv-latex/rulesets --input .github/rulesets/main.json         # create it (a new repository)
+```
 
 ---
 
@@ -364,7 +402,7 @@ A commit subject is one emoji for the type of the change, then the type with its
 | `ats`, `links`, `match`, `scripts`, `docs` | the scripts and their tests (`docs`: the test of the Markdown links) |
 | `readme`, `contributing`, `changelog` | the Markdown files |
 | `make`, `hooks`, `deps` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock` |
-| `latex`, `links`, `dependabot` | the workflows and `dependabot.yml` |
+| `latex`, `links`, `dependabot`, `rulesets` | the workflows, `dependabot.yml` and the rulesets |
 
 - One topic per commit: several small commits rather than one large one. A change of the CV text, then its own `👷 build(cv)` commit for the rebuilt PDFs and previews
 - The same change in the English and the French CV goes in one commit
@@ -396,12 +434,16 @@ A commit subject is one emoji for the type of the change, then the type with its
 ```sh
 # 1. the CVs are built and pass every check
 make && make preview && make check && make ats && make links
-# 2. in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD"
-# 3. commit and push
+# 2. on a branch: in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD"
+git switch -c release/vX.Y.Z
 git add CHANGELOG.md
 git commit -m "🚀 chore(release): vX.Y.Z"
-git push
-# 4. tag the release commit and push the tag
+git push -u origin release/vX.Y.Z
+# 3. the pull request; once CI is green, merge it
+gh pr create --fill
+gh pr merge --merge --delete-branch
+# 4. tag the merge commit on main and push the tag
+git switch main && git pull
 git tag vX.Y.Z
 git push origin vX.Y.Z
 # -> GitHub Actions builds the PDFs and publishes the release
@@ -409,7 +451,8 @@ git push origin vX.Y.Z
 
 - The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag exactly (`## [v3.0.1] - 2026-12-02` for `v3.0.1`); without one, the release only links to the file
 - The release holds `cv-dmytro-palahin-en.pdf`, `cv-dmytro-palahin-fr.pdf` and their previews, under the same names from one release to the next: the "Latest release" links of the README always point to the newest one
-- The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is pushed, release or not
+- The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is merged, release or not
+- A release tag cannot be moved or deleted afterwards ([ruleset](#-branch-and-tag-rules)): check `git log -1` before `git tag`
 - A change that touches no CV (documentation, tooling) can wait in `[Unreleased]` for the next release
 
 ---
@@ -449,6 +492,9 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | Symptom | Cause and fix |
 | --- | --- |
 | The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
+| `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
+| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
 | A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
