@@ -153,10 +153,10 @@ jobs:
 
       - name: Pre-commit hooks, on every file
         env:
-          SKIP: ruff-check,ruff-format,pytest   # run by make test, the next step
+          SKIP: ruff-check,ruff-format,ty,pytest   # run by make test, the next step
         run: uv run pre-commit run --all-files --show-diff-on-failure
 
-      - name: Lint, formatting and unit tests
+      - name: Lint, formatting, types and unit tests
         run: make test
 
   # ─────────────────────────────────────────────────────────────────────────────

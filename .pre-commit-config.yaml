@@ -25,7 +25,7 @@ repos:
         exclude: \.tex$
         args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
 
-  # Ruff and pytest with the versions of uv.lock, as `make test` and CI run them.
+  # Ruff, ty and pytest with the versions of uv.lock, as `make test` and CI run them.
   - repo: local
     hooks:
       - id: ruff-check
@@ -40,6 +40,12 @@ repos:
         language: unsupported
         types_or: [python, pyi]
         require_serial: true
+      - id: ty
+        name: ty check (types)
+        entry: uv run --quiet ty check
+        language: unsupported
+        files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false
       - id: pytest
         name: pytest (unit tests and links of the Markdown files)
         entry: uv run --quiet pytest -q
