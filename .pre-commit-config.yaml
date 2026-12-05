@@ -26,7 +26,19 @@ repos:
         exclude: \.tex$
         args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
 
-  # Ruff, ty and pytest with the versions of uv.lock, as `make test` and CI run them.
+  # actionlint: the syntax and the expressions of the workflows, and the shell of their `run`
+  # steps. pre-commit builds it with Go, and downloads Go when the machine has none;
+  # Dependabot updates `rev`. Started through `uv run`, it finds the shellcheck of uv.lock:
+  # the same version of shellcheck reads the `run` steps on this machine and in CI.
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
+        name: actionlint (syntax, expressions and shell of the workflows)
+        entry: uv run --quiet actionlint
+
+  # Ruff, ty and pytest with the versions of uv.lock, as `make test` and CI run them; zizmor
+  # with the version of uv.lock too.
   - repo: local
     hooks:
       - id: ruff-check
@@ -52,6 +64,12 @@ repos:
         entry: uv run --quiet pytest -q
         language: unsupported
         files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
+        pass_filenames: false
+      - id: zizmor
+        name: zizmor (security of the workflows, dependabot.yml and this file)
+        entry: uv run --quiet zizmor --no-progress .
+        language: unsupported
+        files: ^(\.github/(workflows/|dependabot\.yml$)|\.pre-commit-config\.yaml$|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
 
   # The private files of .gitignore stay on this machine, even after `git add -f`.
