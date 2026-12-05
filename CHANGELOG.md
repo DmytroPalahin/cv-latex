@@ -27,6 +27,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - Dependabot writes its commits in the convention of the repository: `👷 build(deps): bump …`
 - Dependabot proposes a version once it is 7 days old, instead of 3: a compromised release is usually withdrawn sooner
 - Workflows: the `contents: write` permission of the Release job says what it is for
+- Workflows: the Release job publishes with `gh release create`, the GitHub CLI of the runner, in place of the `softprops/action-gh-release` action: no third-party action runs in the only job that can write. A missing file now fails the release instead of a warning, and a release that exists is no longer overwritten
 
 ### Fixed
 
