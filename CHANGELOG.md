@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `tests/test_rulesets.py`: the required check is a job of the workflow, the workflow runs on every pull request, and the rules of `main` and of the tags are the expected ones
 - `tests/test_workflows.py`: every action of the workflows is pinned to a commit hash, and CI looks for the same ATS keywords as `make check`
 - Pre-commit: the `check-json` hook, for the rulesets
+- GitHub settings: secret scanning, push protection, Dependabot security updates, and the rule that refuses a run whose actions are not pinned to a commit hash. `CONTRIBUTING.md` lists them in a new section, Security settings
 
 ### Changed
 
