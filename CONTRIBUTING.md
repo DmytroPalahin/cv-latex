@@ -283,7 +283,7 @@ uv run pre-commit uninstall          # git no longer runs them
 - No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make check`)
 - The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff, ty and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
 - [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are packages of `uv.lock`. actionlint starts through `uv run`, so the same shellcheck reads the `run` steps here and in CI
-- A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it: `# zizmor: ignore[<rule>]`. One is in place, on the release step of `latex.yml`
+- A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it: `# zizmor: ignore[<rule>]`. None is in place today
 - In CI, zizmor receives the token of the run and asks GitHub two more things: whether an action has a known vulnerability, and whether each commit hash belongs to the repository of its action. Here, without a token, it skips both
 - CI runs every hook on every file; Ruff, ty and pytest there run through `make test`, the step after
 
@@ -399,7 +399,7 @@ The repository depends on four kinds of things, each pinned and updated in its o
 | Kind | What | Pinned in | Updated with |
 | --- | --- | --- | --- |
 | TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
-| Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv | Homebrew on the machine; `apt` and `setup-uv` in CI | `brew upgrade poppler uv` |
+| Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `apt`, `setup-uv` and, for `gh`, the image of the runner | `brew upgrade poppler uv`; GitHub updates the image of the runner |
 | Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit, zizmor, shellcheck | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
 | GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks, actionlint | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
@@ -489,6 +489,7 @@ git push origin vX.Y.Z
 ```
 
 - The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag exactly (`## [v3.0.1] - 2026-12-02` for `v3.0.1`); without one, the release only links to the file
+- The Release job publishes with `gh release create`, the GitHub CLI of the runner: no third-party action runs in the only job that can write. It stops when the tag is not on GitHub or when a file is missing; it uploads the four files to a draft, then publishes it, so a failed upload leaves no release. A release that exists is not overwritten
 - The release holds `cv-dmytro-palahin-en.pdf`, `cv-dmytro-palahin-fr.pdf` and their previews, under the same names from one release to the next: the "Latest release" links of the README always point to the newest one
 - The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is merged, release or not
 - A release tag cannot be moved or deleted afterwards ([ruleset](#-branch-and-tag-rules)): check `git log -1` before `git tag`
@@ -539,6 +540,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#-security-settings)) |
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
+| The **Release** job failed: the tag is on GitHub, without a release | the tag is not moved, and a fix of the workflow does not reach it: the run of a tag reads the workflow of its commit. After a network error, **Re-run failed jobs** is enough. Otherwise publish by hand, from the files of the run (kept 30 days): `gh run download <run-id> --dir dist`, write the notes in `notes.md`, then `gh release create vX.Y.Z dist/*/*.pdf dist/*/*.png --title "CV vX.Y.Z" --notes-file notes.md --verify-tag` |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
 | A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
