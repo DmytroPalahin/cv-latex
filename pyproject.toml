@@ -18,12 +18,15 @@ dependencies = [
 [dependency-groups]
 # the editor uses these same locked versions of ruff and ty
 # (VS Code extensions: importStrategy = "fromEnvironment", the default)
+# zizmor and shellcheck read the workflows: hooks of .pre-commit-config.yaml
 dev = [
     "pre-commit>=4.7",
     "pytest>=9.0",
     "pytest-cov>=7.0",
     "ruff>=0.17",
+    "shellcheck-py>=0.11.0.1",
     "ty>=1.1",
+    "zizmor>=1.33.1",
 ]
 
 [tool.uv]
