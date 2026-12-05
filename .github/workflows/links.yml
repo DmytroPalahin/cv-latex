@@ -9,23 +9,23 @@ name: Check links
 
 on:
   schedule:
-    - cron: '00 6 * * 1'          # every Monday, 06:00 UTC
+    - cron: "00 6 * * 1" # every Monday, 06:00 UTC
   push:
     branches: [main]
     paths:
-      - 'src/en/*.pdf'
-      - 'src/fr/*.pdf'
-      - 'scripts/check_links.py'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - '.github/workflows/links.yml'
-  workflow_dispatch:              # manual run from the Actions tab
+      - "src/en/*.pdf"
+      - "src/fr/*.pdf"
+      - "scripts/check_links.py"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/links.yml"
+  workflow_dispatch: # manual run from the Actions tab
 
 permissions:
   contents: read
 
 env:
-  UV_LOCKED: "1"                  # uv uses the versions of uv.lock and fails if it is out of date
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

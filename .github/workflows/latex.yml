@@ -3,33 +3,32 @@ name: Build & Release CV
 on:
   push:
     branches: [main]
-    tags:     ['v*.*.*']          # path filters below are not applied to tag pushes
+    tags: ["v*.*.*"] # path filters below are not applied to tag pushes
     paths:
-      - 'src/en/**'
-      - 'src/fr/**'
-      - 'scripts/**'
-      - 'tests/**'
-      - 'pyproject.toml'
-      - 'uv.lock'
-      - 'Makefile'
-      - '.pre-commit-config.yaml'
-      - '.github/workflows/latex.yml'
-  pull_request:                   # every pull request, without path filters: the ruleset of
-    branches: [main]              # main requires the CI job below, which must report on each one
-  workflow_dispatch:              # manual run from the Actions tab
+      - "src/en/**"
+      - "src/fr/**"
+      - "scripts/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - "Makefile"
+      - ".pre-commit-config.yaml"
+      - ".github/workflows/latex.yml"
+  pull_request: # every pull request, without path filters: the ruleset of
+    branches: [main] # main requires the CI job below, which must report on each one
+  workflow_dispatch: # manual run from the Actions tab
 
 permissions:
   contents: read
 
 env:
-  UV_LOCKED: "1"                  # uv uses the versions of uv.lock and fails if it is out of date
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-
   # ─────────────────────────────────────────────────────────────────────────────
   # JOB 1 — Compile, check and preview each CV (EN / FR in parallel)
   # ─────────────────────────────────────────────────────────────────────────────
@@ -42,13 +41,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - lang:  en
+          - lang: en
             label: "🇬🇧 EN · Data Engineer"
-          - lang:  fr
+          - lang: fr
             label: "🇫🇷 FR · Data Engineer"
 
     env:
-      DIR:  src/${{ matrix.lang }}
+      DIR: src/${{ matrix.lang }}
       FILE: cv-dmytro-palahin-${{ matrix.lang }}
 
     steps:
@@ -143,7 +142,7 @@ jobs:
 
       - name: Pre-commit hooks, on every file
         env:
-          SKIP: ruff-check,ruff-format,ty,pytest   # run by make test, the next step
+          SKIP: ruff-check,ruff-format,ty,pytest # run by make test, the next step
         run: uv run pre-commit run --all-files --show-diff-on-failure
 
       - name: Lint, formatting, types and unit tests
@@ -153,9 +152,9 @@ jobs:
   # JOB 3 — One result for the whole run: the check required to merge into main
   # ─────────────────────────────────────────────────────────────────────────────
   ci:
-    name: "CI"                  # named in .github/rulesets/main.json: both change together
+    name: "CI" # named in .github/rulesets/main.json: both change together
     needs: [build, scripts]
-    if: always()                # also when a job above failed or was cancelled
+    if: always() # also when a job above failed or was cancelled
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -176,7 +175,7 @@ jobs:
   # JOB 4 — Create the GitHub Release (only on git tag push: v*.*.*)
   # ─────────────────────────────────────────────────────────────────────────────
   release:
-    name: "🚀 Release"          # static: GitHub does not evaluate expressions in the name of a skipped job
+    name: "🚀 Release" # static: GitHub does not evaluate expressions in the name of a skipped job
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
