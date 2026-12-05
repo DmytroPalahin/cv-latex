@@ -21,6 +21,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
 env:
   UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
 
@@ -180,7 +184,7 @@ jobs:
   # ─────────────────────────────────────────────────────────────────────────────
   release:
     name: "🚀 Release" # static: GitHub does not evaluate expressions in the name of a skipped job
-    needs: build
+    needs: [build, scripts] # no release when a check of the run failed
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 10

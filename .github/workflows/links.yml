@@ -24,6 +24,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
 env:
   UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
 
