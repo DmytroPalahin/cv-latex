@@ -321,7 +321,7 @@ Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-
 
 | Ruleset | Applies to | What it enforces |
 | --- | --- | --- |
-| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed; its commits are signed; no force push, no deletion |
+| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are signed; no force push, no deletion |
 | [`release-tags.json`](.github/rulesets/release-tags.json) | the tags `v*` | a release tag is never moved or deleted |
 
 A change therefore takes the same path, whoever makes it:
@@ -338,6 +338,7 @@ git switch main && git pull            # 5. main, with the merge
 
 - `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with `git switch -c <branch>`
 - **CI** is the last job of [`latex.yml`](.github/workflows/latex.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request
+- The branch of a pull request must hold the last commit of `main`: **CI** has then checked exactly what the merge gives. When `main` moved in the meantime (another pull request was merged), `gh pr update-branch` or the button **Update branch** merges `main` into the branch, and CI runs again (about two minutes)
 - The owner can merge a pull request before its checks pass (bypass "for pull requests only"): for an emergency, not as a habit
 - A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase and merge" is switched off: GitHub cannot sign the commits it rewrites
 - GitHub deletes the branch of a merged pull request (setting **Automatically delete head branches**)
@@ -494,6 +495,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
 | `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
 | A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |

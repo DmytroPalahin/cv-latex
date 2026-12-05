@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Added
 
-- Rulesets, kept in `.github/rulesets/`: `main` only changes through a pull request whose `CI` check passed, with signed commits, no force push and no deletion; a release tag `v*` can no longer be moved or deleted
+- Rulesets, kept in `.github/rulesets/`: `main` only changes through a pull request whose `CI` check passed on a branch up to date with `main`, with signed commits, no force push and no deletion; a release tag `v*` can no longer be moved or deleted
 - CI: a `CI` job gives one result for the whole run, the only check required to merge; the workflow now runs on every pull request, documentation included
 - `tests/test_rulesets.py`: the required check is a job of the workflow, the workflow runs on every pull request, and the rules of `main` and of the tags are the expected ones
 
