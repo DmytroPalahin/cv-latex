@@ -242,7 +242,7 @@ latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-bui
 
 ## 🚀 CI/CD
 
-GitHub Actions ([`latex.yml`](.github/workflows/latex.yml)) compiles the English and French CVs in parallel on every pull request, and on `main` whenever their sources, the scripts or the workflow change; it publishes a release for every version tag, once every check passed. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). It can also be started by hand from the **Actions** tab.
+GitHub Actions ([`latex.yml`](.github/workflows/latex.yml)) compiles the English and French CVs in parallel on every pull request, and on `main` whenever their sources, the scripts or the workflow change; it publishes a release for every version tag, once every check passed. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). GitHub also refuses a push that carries a token and a run that calls an action by tag, and Dependabot opens a pull request as soon as a dependency has a known vulnerability: the [security settings](CONTRIBUTING.md#-security-settings). The workflow can also be started by hand from the **Actions** tab.
 
 ```text
 push / PR to main  ->  build EN + FR  ->  checks  ->  artifacts: PDF + PNG preview (30 days)

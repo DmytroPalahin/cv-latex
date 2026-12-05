@@ -12,7 +12,7 @@ To reuse the template for your own CV, **fork** the repository and adapt it unde
 
 The rest of this document is the manual of the repository. It doubles as my own checklist.
 
-**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
+**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Security settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
 
 ---
 
@@ -309,7 +309,7 @@ The checks of the repository run in three places, each one a safety net for the 
 | On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
 
 - The local commands repeat CI: `make check` and `make ats` the build jobs, `make test` and `make hooks` the Scripts job, `make links` the link check
-- Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and that CI looks for the same ATS keywords as `make check`
+- Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and GitHub refuses a run that calls an action by tag ([Security settings](#-security-settings)). `make test` also checks that CI looks for the same ATS keywords as `make check`
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
 - Each workflow can also be started by hand from the **Actions** tab
@@ -355,6 +355,36 @@ gh api -X POST repos/DmytroPalahin/cv-latex/rulesets --input .github/rulesets/ma
 
 ---
 
+## 🔐 Security settings
+
+Four settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their reference.
+
+| Setting | What it does | Where, in **Settings** |
+| --- | --- | --- |
+| Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
+| Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
+| Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the 1st or the 15th | **Advanced Security > Dependabot security updates** |
+| Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
+
+- All four are free for a public repository. The security updates need **Dependabot alerts**, on as well
+- The `detect-private-key` hook only knows private keys; secret scanning and push protection know the tokens of many services (GitHub, cloud providers, package registries)
+- A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in the last commit, then push again. A secret named by an alert is already public: revoke it at its service first, then remove it
+- The pull request of a security update is checked by CI and merged like the scheduled ones ([Dependencies](#-dependencies))
+- The rule on pinned actions repeats on GitHub what `make test` checks before the push ([Automation](#-automation))
+
+To read them, and to apply them to a new repository:
+
+```sh
+gh api repos/DmytroPalahin/cv-latex --jq .security_and_analysis      # secret scanning, push protection, security updates
+gh api repos/DmytroPalahin/cv-latex/actions/permissions              # sha_pinning_required
+gh api -X PUT repos/DmytroPalahin/cv-latex/vulnerability-alerts      # Dependabot alerts
+gh api -X PUT repos/DmytroPalahin/cv-latex/automated-security-fixes  # Dependabot security updates
+gh api -X PATCH repos/DmytroPalahin/cv-latex -f "security_and_analysis[secret_scanning][status]=enabled" -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
+gh api -X PUT repos/DmytroPalahin/cv-latex/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+```
+
+---
+
 ## 📦 Dependencies
 
 The repository depends on four kinds of things, each pinned and updated in its own place:
@@ -370,7 +400,7 @@ The repository depends on four kinds of things, each pinned and updated in its o
 - Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a different environment on another machine
 - CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches `pyproject.toml` (`uv lock --check` tells the same locally)
 - A missing LaTeX package stops the build with ``! LaTeX Error: File `enumitem.sty' not found``: install it with `sudo tlmgr install enumitem`, or from the MiKTeX console
-- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when `dependabot.yml` itself changes on `main`. Its commits follow the [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when `dependabot.yml` itself changes on `main`. A dependency with a known vulnerability does not wait for these dates ([Security settings](#-security-settings)). Its commits follow the [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
 - To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make test && make ats`, then commit `uv.lock` (`👷 build(deps): upgrade the Python packages`)
 
 ---
@@ -495,8 +525,9 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | --- | --- |
 | The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
 | `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
+| `git push` is refused, and the message names a secret with its `commit` and its `path` | push protection found a token or a key in the commits ([Security settings](#-security-settings)); nothing reached GitHub. Remove it from the file, then `git commit --amend --all` when it is in the last commit, and push again |
 | A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
-| `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash |
+| `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#-security-settings)) |
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
