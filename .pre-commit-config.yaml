@@ -14,6 +14,7 @@ repos:
     hooks:
       - id: check-yaml                     # workflows, dependabot.yml, this file
       - id: check-toml                     # pyproject.toml
+      - id: check-json                     # the rulesets of .github/rulesets/
       - id: check-merge-conflict           # <<<<<<< left in a file
       - id: check-case-conflict            # cv.pdf and CV.pdf: one file on macOS
       - id: check-added-large-files
@@ -47,10 +48,10 @@ repos:
         files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (unit tests, links of the Markdown files, rulesets)
+        name: pytest (unit tests, links of the Markdown files, rulesets, workflows)
         entry: uv run --quiet pytest -q
         language: unsupported
-        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|pyproject\.toml$|uv\.lock$|.*\.md$)
+        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
         pass_filenames: false
 
   # The private files of .gitignore stay on this machine, even after `git add -f`.

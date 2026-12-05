@@ -2,10 +2,13 @@
 
 An action called by tag runs whatever commit the tag points to that day: every action
 is pinned to a commit, with its version in a comment for the reader and for Dependabot.
+
+`make check` repeats the checks of CI: both look for the same words in the text of a PDF.
 """
 
 from pathlib import Path
 import re
+import shlex
 
 ROOT = Path(__file__).resolve().parent.parent
 WORKFLOWS = sorted((ROOT / ".github" / "workflows").glob("*.yml"))
@@ -36,3 +39,15 @@ def test_every_action_is_pinned_to_a_commit() -> None:
             assert re.fullmatch(r"v?\d+(\.\d+)*", used["version"] or ""), (
                 f"{where} has no version in a comment after its hash"
             )
+
+
+def test_ci_and_make_check_look_for_the_same_keywords() -> None:
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    workflow = (ROOT / ".github" / "workflows" / "latex.yml").read_text(
+        encoding="utf-8"
+    )
+    of_make = re.search(r"^KEYWORDS\s*\?=\s*(.+)$", makefile, flags=re.MULTILINE)
+    of_ci = re.search(r"^\s*for kw in (.+); do$", workflow, flags=re.MULTILINE)
+    assert of_make, "the Makefile has no KEYWORDS line"
+    assert of_ci, "latex.yml has no `for kw in …; do` line"
+    assert shlex.split(of_make.group(1)) == shlex.split(of_ci.group(1))
