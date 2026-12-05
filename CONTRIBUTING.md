@@ -72,9 +72,9 @@ Steps 6 to 10 in one line: `make && make preview && make check && make ats && ma
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `9 files already formatted`, `All checks passed!` (ty), `30 passed` |
+| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `10 files already formatted`, `All checks passed!` (ty), `32 passed` |
 | 13 | `uv run ruff check --fix scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
-| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 8 files left unchanged` |
+| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 9 files left unchanged` |
 | 15 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 12 and 9 |
 
 #### When needed
@@ -221,11 +221,11 @@ These are run directly, when the case in the second column comes up. Those marke
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
 | `uv run ruff check --fix scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
-| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 8 files left unchanged` |
+| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 9 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `30 passed` |
-| `uv run pytest --cov` | which lines of the scripts the tests run | `30 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
-| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 21 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `32 passed` |
+| `uv run pytest --cov` | which lines of the scripts the tests run | `32 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
+| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 23 deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
@@ -267,14 +267,14 @@ uv run pre-commit uninstall          # git no longer runs them
 
 | Hook | What it checks | Repairs the file |
 | --- | --- | :---: |
-| `check-yaml`, `check-toml` | the syntax of the workflows, `dependabot.yml` and `pyproject.toml` | no |
+| `check-yaml`, `check-toml`, `check-json` | the syntax of the workflows, `dependabot.yml`, `pyproject.toml` and the rulesets | no |
 | `check-merge-conflict`, `check-case-conflict` | a `<<<<<<<` left in a file; two names that differ only by case (one file on macOS) | no |
 | `check-added-large-files` | a new file over 3 MB (the README previews weigh about 2.3 MB) | no |
 | `detect-private-key` | a private key (SSH, TLS) | no |
 | `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
-| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
@@ -304,11 +304,12 @@ The checks of the repository run in three places, each one a safety net for the 
 | --- | --- | --- |
 | Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
 | On every pull request, and on a push to `main` that touches the CVs, the scripts or the tooling | **Build EN** and **Build FR**: one page, extractable text, six text extractors, committed PDF up to date; **Scripts**: the hooks on every file, then `make test`; **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`latex.yml`](.github/workflows/latex.yml) |
-| On a version tag (`v*.*.*`) | the same jobs, then **Release**: the PDFs, their previews and the notes of `CHANGELOG.md` | [`latex.yml`](.github/workflows/latex.yml) |
+| On a version tag (`v*.*.*`) | the same jobs and, once they all passed, **Release**: the PDFs, their previews and the notes of `CHANGELOG.md` | [`latex.yml`](.github/workflows/latex.yml) |
 | Every Monday, and when a PDF changes | every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
 | On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
 
 - The local commands repeat CI: `make check` and `make ats` the build jobs, `make test` and `make hooks` the Scripts job, `make links` the link check
+- Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and that CI looks for the same ATS keywords as `make check`
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
 - Each workflow can also be started by hand from the **Actions** tab
@@ -363,13 +364,13 @@ The repository depends on four kinds of things, each pinned and updated in its o
 | TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
 | Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv | Homebrew on the machine; `apt` and `setup-uv` in CI | `brew upgrade poppler uv` |
 | Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
-| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks | the workflows (a version or a commit hash), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
 - Add or remove a Python package with `uv add <package>` or `uv remove <package>` (`--dev` for a development tool): uv writes `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand
 - Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a different environment on another machine
 - CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches `pyproject.toml` (`uv lock --check` tells the same locally)
 - A missing LaTeX package stops the build with ``! LaTeX Error: File `enumitem.sty' not found``: install it with `sudo tlmgr install enumitem`, or from the MiKTeX console
-- Dependabot opens one pull request per group on the 1st and the 15th of the month. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when `dependabot.yml` itself changes on `main`. Its commits follow the [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
 - To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make test && make ats`, then commit `uv.lock` (`👷 build(deps): upgrade the Python packages`)
 
 ---
@@ -495,6 +496,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
 | `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
 | A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash |
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |

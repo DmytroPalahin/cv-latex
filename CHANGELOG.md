@@ -12,6 +12,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - Rulesets, kept in `.github/rulesets/`: `main` only changes through a pull request whose `CI` check passed on a branch up to date with `main`, with signed commits, no force push and no deletion; a release tag `v*` can no longer be moved or deleted
 - CI: a `CI` job gives one result for the whole run, the only check required to merge; the workflow now runs on every pull request, documentation included
 - `tests/test_rulesets.py`: the required check is a job of the workflow, the workflow runs on every pull request, and the rules of `main` and of the tags are the expected ones
+- `tests/test_workflows.py`: every action of the workflows is pinned to a commit hash, and CI looks for the same ATS keywords as `make check`
+- Pre-commit: the `check-json` hook, for the rulesets
 
 ### Changed
 
@@ -19,6 +21,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `make test`, the pre-commit hooks and CI also check the types, with ty (`uv run ty check`); `pytest-cov` is installed, for `uv run pytest --cov`
 - Scripts: the calls to Poppler and the catch-all `except` of `check_ats.py` carry a `# noqa` on their line, in place of per-file exceptions in `pyproject.toml`
 - A change now goes through a branch and a pull request, releases included: `CONTRIBUTING.md` gives the commands
+- Workflows: every action is pinned to a commit hash, with its version in a comment, instead of a tag that can be moved; the checkout no longer leaves the token of the run in `.git/config`
+- Dependabot writes its commits in the convention of the repository: `👷 build(deps): bump …`
+
+### Fixed
+
+- CI: a step now fails when a command fails inside a pipe. Before, a failed `pdfinfo` gave an empty page count and the one-page check passed
+- A release is published only when every check of the run passed, the Scripts job included
 
 ---
 
