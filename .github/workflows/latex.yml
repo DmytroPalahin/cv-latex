@@ -151,6 +151,9 @@ jobs:
       - name: Pre-commit hooks, on every file
         env:
           SKIP: ruff-check,ruff-format,ty,pytest # run by make test, the next step
+          # with a token, zizmor also asks GitHub: a known vulnerability in an action, a
+          # commit hash that is not of the repository of the action
+          GH_TOKEN: ${{ github.token }}
         run: uv run pre-commit run --all-files --show-diff-on-failure
 
       - name: Lint, formatting, types and unit tests
@@ -190,7 +193,7 @@ jobs:
     timeout-minutes: 10
 
     permissions:
-      contents: write
+      contents: write # creates the release and uploads the PDFs and their previews
 
     steps:
       - name: Checkout repository
@@ -231,7 +234,9 @@ jobs:
           } > notes.md
           cat notes.md
 
-      - name: Create GitHub Release
+      # zizmor: the `gh` CLI of the runner could publish the release without an action.
+      # To change with a release, the only run that tests this job: issue #15
+      - name: Create GitHub Release # zizmor: ignore[superfluous-actions]
         uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           name: "CV ${{ github.ref_name }}"
