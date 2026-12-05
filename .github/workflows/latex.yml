@@ -234,15 +234,15 @@ jobs:
           } > notes.md
           cat notes.md
 
-      # zizmor: the `gh` CLI of the runner could publish the release without an action.
-      # To change with a release, the only run that tests this job: issue #15
-      - name: Create GitHub Release # zizmor: ignore[superfluous-actions]
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
-        with:
-          name: "CV ${{ github.ref_name }}"
-          body_path: notes.md
-          files: |
-            dist/*.pdf
-            dist/*.png
-          draft: false
-          prerelease: false
+      # `gh`, the GitHub CLI of the runner, publishes the release: no third-party action runs
+      # in this job, the only one that can write. With files, gh creates a draft, uploads
+      # them, then publishes it: a failed upload leaves no release. It refuses a tag that
+      # already has a release.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # --verify-tag: gh stops when the tag is not on GitHub, and never creates one
+          gh release create "$GITHUB_REF_NAME" dist/*.pdf dist/*.png \
+            --title "CV $GITHUB_REF_NAME" --notes-file notes.md --verify-tag
