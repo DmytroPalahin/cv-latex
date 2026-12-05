@@ -192,7 +192,7 @@ The scripts of `scripts/` form a [uv](https://docs.astral.sh/uv/) project. Four 
 
 | File | Role | In git |
 | --- | --- | :---: |
-| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, ty, pytest, pre-commit) and their settings | yes |
+| `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, ty, pytest, pre-commit, zizmor, shellcheck) and their settings | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
 | `.python-version` | the Python version of the environment (3.12) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
@@ -275,11 +275,16 @@ uv run pre-commit uninstall          # git no longer runs them
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
 | `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `actionlint` | the workflows, when the commit has one: their syntax, their expressions (`${{ … }}`), the names of the jobs they wait for, and the shell of their `run` steps, read by shellcheck | no |
+| `zizmor` | the security of the workflows, of `dependabot.yml` and of `.pre-commit-config.yaml`: an action called by tag, a token left in `.git/config`, permissions wider than needed, an expression injected into a script | no |
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
 - No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make check`)
 - The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff, ty and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
+- [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are packages of `uv.lock`. actionlint starts through `uv run`, so the same shellcheck reads the `run` steps here and in CI
+- A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it: `# zizmor: ignore[<rule>]`. One is in place, on the release step of `latex.yml`
+- In CI, zizmor receives the token of the run and asks GitHub two more things: whether an action has a known vulnerability, and whether each commit hash belongs to the repository of its action. Here, without a token, it skips both
 - CI runs every hook on every file; Ruff, ty and pytest there run through `make test`, the step after
 
 ---
@@ -312,6 +317,7 @@ The checks of the repository run in three places, each one a safety net for the 
 - Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and GitHub refuses a run that calls an action by tag ([Security settings](#-security-settings)). `make test` also checks that CI looks for the same ATS keywords as `make check`
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
+- The workflows are checked like the code: actionlint and zizmor are two of the [hooks](#pre-commit-hooks). A mistake in the Release job, which only runs on a tag, shows before the tag
 - Each workflow can also be started by hand from the **Actions** tab
 
 ---
@@ -371,6 +377,7 @@ Four settings of GitHub complete the rulesets. They are kept on GitHub only, not
 - A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in the last commit, then push again. A secret named by an alert is already public: revoke it at its service first, then remove it
 - The pull request of a security update is checked by CI and merged like the scheduled ones ([Dependencies](#-dependencies))
 - The rule on pinned actions repeats on GitHub what `make test` checks before the push ([Automation](#-automation))
+- Dependabot alerts do not cover an action pinned by commit hash: in CI, zizmor asks GitHub for the known vulnerabilities of the pinned actions ([Pre-commit hooks](#pre-commit-hooks))
 
 To read them, and to apply them to a new repository:
 
@@ -393,14 +400,14 @@ The repository depends on four kinds of things, each pinned and updated in its o
 | --- | --- | --- | --- |
 | TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
 | Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv | Homebrew on the machine; `apt` and `setup-uv` in CI | `brew upgrade poppler uv` |
-| Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
-| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+| Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit, zizmor, shellcheck | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
+| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks, actionlint | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
 - Add or remove a Python package with `uv add <package>` or `uv remove <package>` (`--dev` for a development tool): uv writes `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand
 - Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a different environment on another machine
 - CI sets `UV_LOCKED=1`: uv uses exactly the versions of `uv.lock`, and fails when the file no longer matches `pyproject.toml` (`uv lock --check` tells the same locally)
 - A missing LaTeX package stops the build with ``! LaTeX Error: File `enumitem.sty' not found``: install it with `sudo tlmgr install enumitem`, or from the MiKTeX console
-- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when `dependabot.yml` itself changes on `main`. A dependency with a known vulnerability does not wait for these dates ([Security settings](#-security-settings)). Its commits follow the [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
+- Dependabot opens one pull request per group on the 1st and the 15th of the month, and at once when `dependabot.yml` itself changes on `main`. It proposes a version once it is 7 days old (`cooldown`; 3 days without the option): a compromised release is usually withdrawn sooner. A dependency with a known vulnerability does not wait, for these dates or for that week ([Security settings](#-security-settings)). Its commits follow the [convention](#-commit-messages): `👷 build(deps): bump …`. CI checks it like any other change, `check_ats.py` included: a new version of an extractor that reads the PDFs differently fails there. Merge it once its checks are green
 - To update now, without waiting for Dependabot: `uv lock --upgrade`, then `make test && make ats`, then commit `uv.lock` (`👷 build(deps): upgrade the Python packages`)
 
 ---
@@ -513,6 +520,8 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | --- | --- |
 | Ruff lists a problem, in `make test` | `uv run ruff check --fix scripts tests` fixes what is safe, `uv run ruff format scripts tests` the formatting ([steps 13 and 14](#after-a-change-of-a-python-script-scripts-tests)) |
 | `Failed` and `files were modified by this hook`, on `git commit` | a hook repaired the file: look at the change (`git diff`), `git add` the file and commit again |
+| `actionlint … Failed`, on `git commit` | a mistake in a workflow: each message gives the file, the line and the column, and ends with its rule in brackets (`[expression]`, `[job-needs]`, `[shellcheck]`). A code such as `SC2086` is a rule of shellcheck: `https://www.shellcheck.net/wiki/SC2086` explains it |
+| `zizmor … Failed`, on `git commit` | a security finding in a workflow, `dependabot.yml` or `.pre-commit-config.yaml`: the message gives the rule in brackets, the line, and a link to the page of the rule. Fix it, or accept it with `# zizmor: ignore[<rule>]` and the reason, on the line it points to |
 | `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
 | `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |

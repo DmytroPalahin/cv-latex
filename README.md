@@ -125,7 +125,7 @@ The template is built so that applicant tracking systems read the CV the way a r
 | `make links` | [`check_links.py`](scripts/check_links.py) | Requests every web link of the PDFs: a page that no longer exists fails the check |
 | `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing |
 | `make test` | [`tests/`](tests) | Lint and formatting (Ruff), types (ty) and unit tests (pytest) of the scripts; every link of the Markdown files opens |
-| `make hooks` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the git hooks run before each commit: Ruff, ty and pytest, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
+| `make hooks` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the git hooks run before each commit: Ruff, ty and pytest, actionlint and zizmor on the workflows, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
 
 The scripts form a small [uv](https://docs.astral.sh/uv/) project: [`pyproject.toml`](pyproject.toml) lists the packages and holds the Ruff, ty and pytest settings, `uv.lock` pins every version, `.python-version` sets the Python version, and the first `uv run` creates the environment in `.venv`; the uv commands of the project are listed in [CONTRIBUTING.md](CONTRIBUTING.md#python-scripts-and-uv). `make match` works offline, on the text of the offer and the skills listed in [`skills.txt`](scripts/skills.txt); try it with `make match OFFER=scripts/example-offer.txt`.
 
@@ -258,6 +258,7 @@ every Monday       ->  links of the CVs (links.yml)
 | Six text extractors read the same words, all of them words of the `.tex` source | [`check_ats.py`](scripts/check_ats.py) | ❌ fails the build |
 | Pre-commit hooks: YAML, TOML and JSON syntax, conflict markers, large files, private keys, private files, end of file and trailing spaces | [pre-commit](.pre-commit-config.yaml) | ❌ fails the build |
 | Lint, formatting, types and unit tests of the scripts; links of the Markdown files; rulesets and workflows | Ruff, ty, pytest | ❌ fails the build |
+| The workflows themselves: syntax, expressions, shell of the steps; security rules, with `dependabot.yml` | [actionlint](https://github.com/rhysd/actionlint), [zizmor](https://docs.zizmor.sh/) | ❌ fails the build |
 | Every web link of the CVs opens ([`links.yml`](.github/workflows/links.yml): weekly, and when a PDF changes) | [`check_links.py`](scripts/check_links.py) | ❌ fails its own run |
 
 `make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.

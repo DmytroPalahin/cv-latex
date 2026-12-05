@@ -15,6 +15,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `tests/test_workflows.py`: every action of the workflows is pinned to a commit hash, and CI looks for the same ATS keywords as `make check`
 - Pre-commit: the `check-json` hook, for the rulesets
 - GitHub settings: secret scanning, push protection, Dependabot security updates, and the rule that refuses a run whose actions are not pinned to a commit hash. `CONTRIBUTING.md` lists them in a new section, Security settings
+- Pre-commit and CI: two hooks read the workflows. actionlint checks their syntax, their expressions and, with shellcheck, the shell of their steps; zizmor checks their security rules, with `dependabot.yml`. In CI, zizmor also asks GitHub for the known vulnerabilities of the pinned actions
 
 ### Changed
 
@@ -24,6 +25,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - A change now goes through a branch and a pull request, releases included: `CONTRIBUTING.md` gives the commands
 - Workflows: every action is pinned to a commit hash, with its version in a comment, instead of a tag that can be moved; the checkout no longer leaves the token of the run in `.git/config`
 - Dependabot writes its commits in the convention of the repository: `👷 build(deps): bump …`
+- Dependabot proposes a version once it is 7 days old, instead of 3: a compromised release is usually withdrawn sooner
+- Workflows: the `contents: write` permission of the Release job says what it is for
 
 ### Fixed
 
