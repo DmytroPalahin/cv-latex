@@ -9,7 +9,7 @@ updates:
     directory: /
     schedule:
       interval: cron
-      cronjob: "0 6 1,15 * *"     # 06:00 UTC on the 1st and the 15th of each month
+      cronjob: "0 6 1,15 * *" # 06:00 UTC on the 1st and the 15th of each month
     groups:
       github-actions:
         patterns: ["*"]
@@ -19,7 +19,7 @@ updates:
     directory: /
     schedule:
       interval: cron
-      cronjob: "0 6 1,15 * *"     # 06:00 UTC on the 1st and the 15th of each month
+      cronjob: "0 6 1,15 * *" # 06:00 UTC on the 1st and the 15th of each month
     groups:
       python:
         patterns: ["*"]
@@ -30,7 +30,7 @@ updates:
     directory: /
     schedule:
       interval: cron
-      cronjob: "0 6 1,15 * *"     # 06:00 UTC on the 1st and the 15th of each month
+      cronjob: "0 6 1,15 * *" # 06:00 UTC on the 1st and the 15th of each month
     groups:
       pre-commit:
         patterns: ["*"]
