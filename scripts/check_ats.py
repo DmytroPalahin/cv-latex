@@ -41,12 +41,14 @@ import re
 import shutil
 import subprocess
 import sys
+from typing import cast
 import unicodedata
 
 from pdfminer.high_level import extract_text as pdfminer_extract_text
 import pdfplumber
 import pymupdf
 import pypdf
+from pypdf.generic import ArrayObject, DictionaryObject
 import pypdfium2
 
 from cvtext import detex, normalise, source_lines, squeeze, words_of
@@ -63,10 +65,8 @@ HEADING: re.Pattern[str] = re.compile(
 
 
 def read_poppler(pdf: Path) -> str:
-    # S603, S607: Poppler is found through PATH, like every tool of the Makefile,
-    # and reads a PDF named on the command line
-    done: subprocess.CompletedProcess[str] = subprocess.run(  # noqa: S603
-        args=["pdftotext", str(object=pdf), "-"],  # noqa: S607
+    done: subprocess.CompletedProcess[str] = subprocess.run(
+        args=["pdftotext", str(object=pdf), "-"],
         capture_output=True,
         text=True,
         check=True,
@@ -99,7 +99,7 @@ def read_pdfium(pdf: Path) -> str:
 
 def poppler_version() -> str:
     done = subprocess.run(
-        ["pdftotext", "-v"],  # noqa: S607
+        ["pdftotext", "-v"],
         capture_output=True,
         text=True,
         check=False,
@@ -190,10 +190,12 @@ class Document:
     emails: list[str]
 
 
-def font_facts(font) -> tuple[bool, bool]:
+def font_facts(font: DictionaryObject) -> tuple[bool, bool]:
     descriptor = font.get("/FontDescriptor")
     if descriptor is None and "/DescendantFonts" in font:
-        descriptor = font["/DescendantFonts"][0].get_object().get("/FontDescriptor")
+        # a composite font keeps its descriptor in its first descendant
+        descendants = cast("ArrayObject", font["/DescendantFonts"])
+        descriptor = descendants[0].get_object().get("/FontDescriptor")
     files = ("/FontFile", "/FontFile2", "/FontFile3")
     embedded = descriptor is not None and any(
         key in descriptor.get_object() for key in files

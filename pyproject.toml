@@ -82,11 +82,14 @@ select = [
     "E",      # pycodestyle errors
     "W",      # pycodestyle warnings
     "B",      # flake8-bugbear: likely bugs
+    "ISC",    # flake8-implicit-str-concat: a missing comma between strings
     "PL",     # pylint rules
     "RUF",    # ruff-specific rules (RUF100: unused noqa)
     "BLE",    # flake8-blind-except: no silent `except Exception`
+    "TRY",    # tryceratops: raise and log exceptions properly
     "DTZ",    # flake8-datetimez: no naive datetimes
     "LOG",    # flake8-logging: logging misuse
+    "G",      # flake8-logging-format: no f-strings in logging calls
     "PGH",    # pygrep-hooks: no blanket `# noqa` / `# type: ignore`
     "T10",    # flake8-debugger: no leftover breakpoint() / pdb
     "I",      # isort: import sorting
@@ -103,6 +106,7 @@ select = [
     "C90",    # mccabe complexity
     "ARG",    # flake8-unused-arguments
     "T20",    # flake8-print
+    "ANN",    # flake8-annotations: every function signature is typed
     "TC",     # flake8-type-checking
     "TID",    # flake8-tidy-imports
     "ICN",    # flake8-import-conventions: np, pd, plt
@@ -114,7 +118,11 @@ select = [
 ]
 
 ignore = [
-    "E501",   # line length is the formatter's job; long strings and URLs stay
+    "E501",     # line length is the formatter's job; long strings and URLs stay
+    "TRY003",   # a message built where the exception is raised is fine
+    "ANN401",   # Any is sometimes the honest annotation
+    "S603",     # fires on every subprocess call (false positives, per ruff docs)
+    "S607",     # "git" or "ffmpeg" by name; absolute paths are not portable
 ]
 
 # keep unused imports on save and on `ruff check --fix`;
@@ -158,6 +166,7 @@ force-sort-within-sections = true
     "PLR2004",  # magic values are normal in assertions
     "PLR0913",  # tests can take many fixtures
     "ARG001",   # fixtures used only for their side effects
+    "ANN",      # test functions need no annotations
 ]
 
 # every LeetCode solution file carries its own tests
@@ -172,6 +181,7 @@ force-sort-within-sections = true
     "N802",     # method names given by LeetCode: isValidSudoku
     "N803",     # argument names given by LeetCode: numCourses
     "A002",     # argument names given by LeetCode can shadow builtins
+    "ANN",      # helper and test functions need no annotations
 ]
 
 "**/scripts/**/*.py" = [
@@ -184,6 +194,7 @@ force-sort-within-sections = true
     "S108",
     "PLR2004",
     "PLR0913",
+    "ANN",
 ]
 
 "**/notebooks/**/*.py" = [
@@ -193,6 +204,7 @@ force-sort-within-sections = true
     "PLR2004",  # exploratory code frequently uses literal values
     "N806",     # X, X_train: math and ML naming
     "N816",     # X_train at the top level of a notebook
+    "ANN",      # exploratory functions need no annotations
 ]
 
 "*.ipynb" = [
@@ -203,6 +215,7 @@ force-sort-within-sections = true
     "N806",
     "N816",
     "A004",     # `from IPython.display import display`, which ty needs
+    "ANN",
 ]
 
 "**/__init__.py" = [
@@ -221,6 +234,15 @@ extra-paths = ["./scripts"]
 [tool.ty.terminal]
 # a warning in the editor also fails `ty check` in the terminal and CI
 error-on-warning = true
+
+# rules that ty leaves off by default; the editor reads this table too
+[tool.ty.rules]
+# a name that is assigned only in some branches (NameError at runtime)
+possibly-unresolved-reference = "error"
+# bare `list`, `dict`, `Callable` in annotations: write list[str], dict[str, int]
+missing-type-argument = "error"
+# `# ty: ignore` must name the rule, as PGH requires for noqa and type: ignore
+blanket-ignore-comment = "error"
 
 
 # -----------------------------------------------------------------------------

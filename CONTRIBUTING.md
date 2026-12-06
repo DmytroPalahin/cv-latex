@@ -249,10 +249,10 @@ uv run scripts/match_offer.py --help                                    # the op
 ```
 
 - `ruff check` only reports: `make test` and CI never modify a file. `ruff check --fix` repairs what is safe (the `ruff-check` hook runs it that way)
-- The Ruff rules of `pyproject.toml` are those of my uv template, the same in every Python project of mine and in my editor: they are not adapted here. An exception for one line is written on that line, with its reason above (`# noqa: S603` on a call to Poppler)
+- The Ruff and ty rules of `pyproject.toml` are those of my uv template, the same in every Python project of mine and in my editor: they are not adapted here. An exception for one line is written on that line, with its reason above (`# noqa: BLE001` on the catch-all `except` of `check_ats.py`)
 - pytest turns every warning into an error (`filterwarnings`). A warning that comes from a package, not from the scripts, gets its own `ignore` line there, as PyMuPDF has
 - `scripts/cvtext.py` holds what the scripts share: how a text is cut into words, and how a line of the `.tex` source reads on the page (`A{}WS` is AWS, `\B{text}` is text). A new LaTeX command that prints a character belongs in its `SYMBOLS` table
-- A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` is allowed in `scripts/` by the per-file rules of `pyproject.toml`; a call to Poppler carries `# noqa: S603` (and `S607` for the name of the tool), as in the existing scripts
+- A new script goes in `scripts/`, its tests in `tests/test_<name>.py`; `print` is allowed in `scripts/` by the per-file rules of `pyproject.toml`; every function of a script has typed arguments and a typed return (the `ANN` rules), a test function needs none
 
 ### Pre-commit hooks
 
