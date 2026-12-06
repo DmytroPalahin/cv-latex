@@ -7,13 +7,14 @@ that no job reports any more would leave every pull request waiting for ever.
 import json
 from pathlib import Path
 import re
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 RULESETS = ROOT / ".github" / "rulesets"
 WORKFLOW = ROOT / ".github" / "workflows" / "latex.yml"
 
 
-def rules_of(name: str) -> dict[str, dict]:
+def rules_of(name: str) -> dict[str, dict[str, Any]]:
     """Parameters of each rule of a ruleset, by rule type."""
     ruleset = json.loads((RULESETS / name).read_text(encoding="utf-8"))
     return {rule["type"]: rule.get("parameters", {}) for rule in ruleset["rules"]}
