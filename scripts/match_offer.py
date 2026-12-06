@@ -27,11 +27,11 @@ import unicodedata
 
 from cvtext import Line, normalise, source_lines
 
-SHORT = 2  # a spelling this short is matched with its case: Go, BI
+SHORT: int = 2  # a spelling this short is matched with its case: Go, BI
 # A data size written the French way: "500 Go" is 500 gigabytes, not the Go language.
 DATA_SIZE: re.Pattern[str] = re.compile(pattern=r"\d\s*\+?\s*([KMGTP]o)(?![\w+#])")
-LINES_SHOWN = 4  # line numbers printed for a skill of the Reserve
-TIMES = "\u00d7"  # multiplication sign
+LINES_SHOWN: int = 4  # line numbers printed for a skill of the Reserve
+TIMES: str = "\u00d7"  # multiplication sign
 # Small words that tell a French text from an English one.
 FRENCH: set[str] = {
     "le",
@@ -47,7 +47,7 @@ FRENCH: set[str] = {
     "dans",
     "sur",
 }
-ENGLISH = {
+ENGLISH: set[str] = {
     "the",
     "and",
     "for",
@@ -61,7 +61,7 @@ ENGLISH = {
     "are",
     "will",
 }
-BABEL = {
+BABEL: dict[str, str] = {
     "french": "fr",
     "francais": "fr",
     "english": "en",
@@ -75,7 +75,7 @@ BABEL = {
 
 def plain(text: str) -> str:
     """Text ready for matching: same characters everywhere, no accents."""
-    decomposed = unicodedata.normalize("NFKD", normalise(text))
+    decomposed: str = unicodedata.normalize("NFKD", normalise(text))
     return "".join(char for char in decomposed if not unicodedata.combining(char))
 
 
@@ -88,12 +88,12 @@ def spelling_pattern(spelling: str) -> re.Pattern[str]:
     - a single letter (C, R) must stand alone: not in "C++", "C#" or "R&D"
     """
     spelling = plain(spelling)
-    body = r"[\s/-]*".join(
+    body: str = r"[\s/-]*".join(
         re.escape(part) for part in re.split(r"[\s/-]+", spelling) if part
     )
     if len(spelling) == 1:
         return re.compile(rf"(?<![\w&'.-]){body}(?![\w+#&'.-])")
-    short = len(spelling) <= SHORT and spelling.isalpha()
+    short: bool = len(spelling) <= SHORT and spelling.isalpha()
     return re.compile(rf"(?<!\w){body}s?(?![\w+#])", 0 if short else re.IGNORECASE)
 
 
@@ -103,7 +103,9 @@ def read_skills(path: Path) -> dict[str, list[str]]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if line.lstrip().startswith("#"):
             continue
-        spellings = [part.strip() for part in line.split("|") if part.strip()]
+        spellings: list[str] = [
+            part.strip() for part in line.split("|") if part.strip()
+        ]
         if spellings:
             skills.setdefault(spellings[0], []).extend(spellings)
     return skills
@@ -117,12 +119,12 @@ def find_skills(text: str, skills: dict[str, list[str]]) -> dict[str, list[int]]
     a French data size ("500 Go", "5 Mo") is never a skill.
     """
     text = plain(text)
-    taken = [False] * len(text)
+    taken: list[bool] = [False] * len(text)
     for match in DATA_SIZE.finditer(text):
         start, end = match.span(1)
         taken[start:end] = [True] * (end - start)
     found: dict[str, list[int]] = {}
-    spellings = [
+    spellings: list[tuple[str, str]] = [
         (spelling, name) for name, group in skills.items() for spelling in group
     ]
     for spelling, name in sorted(spellings, key=lambda pair: -len(pair[0])):
@@ -146,7 +148,7 @@ def read_offer(path: str) -> str:
             raise SystemExit(
                 "error: 'pdftotext' not found: install Poppler to read a PDF offer"
             )
-        command = ["pdftotext", str(file), "-"]
+        command: list[str] = ["pdftotext", str(file), "-"]
         return subprocess.run(
             command, capture_output=True, text=True, check=True
         ).stdout
@@ -155,18 +157,18 @@ def read_offer(path: str) -> str:
 
 def language_of(text: str) -> str:
     """ "fr" or "en", from the most common small words of the text."""
-    words = Counter(re.findall(r"[a-zà-ÿ]+", text.lower()))
-    french = sum(words[word] for word in FRENCH)
-    english = sum(words[word] for word in ENGLISH)
+    words: Counter[str] = Counter(re.findall(r"[a-zà-ÿ]+", text.lower()))
+    french: int = sum(words[word] for word in FRENCH)
+    english: int = sum(words[word] for word in ENGLISH)
     return "fr" if french > english else "en"
 
 
 def cv_language(tex: Path) -> str:
     """Language of a CV, from the last option of its babel package."""
-    found = re.search(
+    found: re.Match[str] | None = re.search(
         r"\\usepackage\[([^\]]*)\]\{babel\}", tex.read_text(encoding="utf-8")
     )
-    last = found.group(1).split(",")[-1].strip() if found else ""
+    last: str = found.group(1).split(",")[-1].strip() if found else ""
     return BABEL.get(last, "")
 
 
@@ -180,9 +182,12 @@ class Side:
 
     @classmethod
     def of(cls, lines: list[Line]) -> "Side":
-        starts, numbers, parts, position = [], [], [], 0
+        starts: list[int] = []
+        numbers: list[int] = []
+        parts: list[str] = []
+        position: int = 0
         for line in lines:
-            text = plain(line.text)
+            text: str = plain(line.text)
             starts.append(position)
             numbers.append(line.number)
             parts.append(text)
@@ -204,18 +209,20 @@ def compare(
     offer: str, tex: Path, skills: dict[str, list[str]]
 ) -> dict[str, list[Match]]:
     """Skills of the offer, sorted into "page", "reserve" and "missing"."""
-    lines = source_lines(tex, body_only=True)
+    lines: list[Line] = source_lines(tex, body_only=True)
     page = Side.of([line for line in lines if not line.comment])
     reserve = Side.of([line for line in lines if line.comment])
-    on_page = find_skills(page.text, skills)
-    in_reserve = find_skills(reserve.text, skills)
+    on_page: dict[str, list[int]] = find_skills(page.text, skills)
+    in_reserve: dict[str, list[int]] = find_skills(reserve.text, skills)
 
     result: dict[str, list[Match]] = {"page": [], "reserve": [], "missing": []}
-    wanted = find_skills(offer, skills)
+    wanted: dict[str, list[int]] = find_skills(offer, skills)
     for name in sorted(wanted, key=lambda name: (-len(wanted[name]), name.lower())):
-        mentions = len(wanted[name])
+        mentions: int = len(wanted[name])
         if name in on_page:
-            numbers = sorted({page.line_of(position) for position in on_page[name]})
+            numbers: list[int] = sorted(
+                {page.line_of(position) for position in on_page[name]}
+            )
             result["page"].append(Match(name, mentions, numbers))
         elif name in in_reserve:
             numbers = sorted(
@@ -240,9 +247,10 @@ def names(matches: list[Match]) -> str:
 
 
 def wrapped(text: str, indent: str = "        ", width: int = 96) -> str:
-    out, line = [], indent
+    out: list[str] = []
+    line: str = indent
     for item in text.split(", "):
-        piece = item + ", "
+        piece: str = item + ", "
         if len(line) + len(piece) > width and line.strip():
             out.append(line.rstrip())
             line = indent
@@ -253,7 +261,7 @@ def wrapped(text: str, indent: str = "        ", width: int = 96) -> str:
 
 def report(offer_name: str, tex: Path, result: dict[str, list[Match]]) -> None:
     page, reserve, missing = result["page"], result["reserve"], result["missing"]
-    total = len(page) + len(reserve) + len(missing)
+    total: int = len(page) + len(reserve) + len(missing)
     print(f"==> {offer_name} against {tex}")
     if not total:
         print("    no known skill found: is this the text of a job offer?")
@@ -265,14 +273,14 @@ def report(offer_name: str, tex: Path, result: dict[str, list[Match]]) -> None:
         f"\n    In the Reserve only ({len(reserve)}): commented lines to enable if they fit"
     )
     for match in reserve:
-        shown = ", ".join(str(number) for number in match.lines[:LINES_SHOWN])
-        more = "..." if len(match.lines) > LINES_SHOWN else ""
-        word = "line" if len(match.lines) == 1 else "lines"
+        shown: str = ", ".join(str(number) for number in match.lines[:LINES_SHOWN])
+        more: str = "..." if len(match.lines) > LINES_SHOWN else ""
+        word: str = "line" if len(match.lines) == 1 else "lines"
         print(f"        {label(match):<26} {word} {shown}{more}")
     print(f"\n    Not in the CV ({len(missing)})")
     if missing:
         print(wrapped(names(missing)))
-    share = round(100 * len(page) / total)
+    share: int = round(100 * len(page) / total)
     print(
         f"\n    {len(page)} of the {total} skills of the offer are on the page ({share} %)"
     )
@@ -297,7 +305,7 @@ def main() -> int:
         default=Path(__file__).with_name("skills.txt"),
         help="list of the skills to recognise (default: scripts/skills.txt)",
     )
-    args = parser.parse_args()
+    args: argparse.Namespace = parser.parse_args()
 
     for file in [*args.cv, args.skills] + (
         [] if args.offer == "-" else [Path(args.offer)]
@@ -306,11 +314,11 @@ def main() -> int:
             print(f"error: {file} not found", file=sys.stderr)
             return 2
 
-    offer = read_offer(args.offer)
-    skills = read_skills(args.skills)
-    language = language_of(offer)
-    same_language = [tex for tex in args.cv if cv_language(tex) == language]
-    offer_name = "the offer" if args.offer == "-" else args.offer
+    offer: str = read_offer(args.offer)
+    skills: dict[str, list[str]] = read_skills(args.skills)
+    language: str = language_of(offer)
+    same_language: list[Path] = [tex for tex in args.cv if cv_language(tex) == language]
+    offer_name: str = "the offer" if args.offer == "-" else args.offer
     for index, tex in enumerate(same_language or args.cv):
         if index:
             print()

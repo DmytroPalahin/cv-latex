@@ -28,12 +28,16 @@ import socket
 import subprocess
 import sys
 import time
+from typing import TYPE_CHECKING
 import urllib.error
 import urllib.parse
 import urllib.request
 
-USER_AGENT = "Mozilla/5.0 (compatible; link-check)"
-PDFINFO_COLUMNS = 3  # page, type, URL
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+USER_AGENT: str = "Mozilla/5.0 (compatible; link-check)"
+PDFINFO_COLUMNS: int = 3  # page, type, URL
 GONE: set[int] = {404, 410}  # the page does not exist
 REFUSED: set[int] = {
     401,
@@ -51,16 +55,16 @@ class Result:
 
 def parse_pdfinfo_urls(output: str) -> list[str]:
     """Links listed by ``pdfinfo -url``: a header row, then one "page type URL" row per link."""
-    urls = []
+    urls: list[str] = []
     for line in output.splitlines():
-        parts = line.split(None, 2)
+        parts: list[str] = line.split(None, 2)
         if len(parts) == PDFINFO_COLUMNS and parts[0].isdigit():
             urls.append(parts[2].strip())
     return urls
 
 
 def links_of(pdf: Path) -> list[str]:
-    done = subprocess.run(
+    done: subprocess.CompletedProcess[str] = subprocess.run(
         ["pdfinfo", "-url", str(pdf)],
         capture_output=True,
         text=True,
@@ -83,9 +87,9 @@ def check(url: str, timeout: float, retries: int) -> Result:
 
     Only http and https links reach this function: see ``main``.
     """
-    headers = {"User-Agent": USER_AGENT, "Accept": "*/*"}
+    headers: dict[str, str] = {"User-Agent": USER_AGENT, "Accept": "*/*"}
     request = urllib.request.Request(url, headers=headers)  # noqa: S310
-    detail = "no answer"
+    detail: str = "no answer"
     for attempt in range(retries + 1):
         if attempt:
             time.sleep(3 * attempt)
@@ -107,7 +111,7 @@ def check(url: str, timeout: float, retries: int) -> Result:
 
 def check_site(urls: list[str], timeout: float, retries: int) -> list[Result]:
     """Check the links of one site, one after the other."""
-    results = []
+    results: list[Result] = []
     for index, url in enumerate(urls):
         if index:
             time.sleep(1)
@@ -132,7 +136,7 @@ def main() -> int:
     parser.add_argument(
         "--retries", type=int, default=3, help="extra tries on a temporary problem"
     )
-    args = parser.parse_args()
+    args: argparse.Namespace = parser.parse_args()
 
     if shutil.which("pdfinfo") is None:
         print(
@@ -150,8 +154,12 @@ def main() -> int:
             if str(pdf) not in where.setdefault(url, []):
                 where[url].append(str(pdf))
 
-    web = sorted(url for url in where if url.startswith(("http://", "https://")))
-    other = sorted({url.split(":", 1)[0] + ":" for url in where if url not in web})
+    web: list[str] = sorted(
+        url for url in where if url.startswith(("http://", "https://"))
+    )
+    other: list[str] = sorted(
+        {url.split(":", 1)[0] + ":" for url in where if url not in web}
+    )
     print(f"==> {len(web)} web links in {len(args.pdfs)} PDF(s)")
     if not web:
         return 0
@@ -160,10 +168,10 @@ def main() -> int:
     for url in web:
         sites.setdefault(urllib.parse.urlsplit(url).netloc, []).append(url)
     with ThreadPoolExecutor(max_workers=8) as pool:
-        per_site = pool.map(
+        per_site: Iterator[list[Result]] = pool.map(
             lambda urls: check_site(urls, args.timeout, args.retries), sites.values()
         )
-        results = [result for site in per_site for result in site]
+        results: list[Result] = [result for site in per_site for result in site]
     results.sort(key=lambda result: result.url)
 
     if all(
@@ -173,7 +181,7 @@ def main() -> int:
         print("error: no link answered: is the network available?", file=sys.stderr)
         return 2
 
-    annotate = os.environ.get("GITHUB_ACTIONS") == "true"
+    annotate: bool = os.environ.get("GITHUB_ACTIONS") == "true"
     for label, status in (("ok", "ok"), ("warning", "warning"), ("FAIL", "fail")):
         for result in results:
             if result.status != status:
@@ -184,14 +192,14 @@ def main() -> int:
                 if hint(result.url):
                     print(f"          {hint(result.url)}")
             if annotate and status != "ok":
-                command = "error" if status == "fail" else "warning"
+                command: str = "error" if status == "fail" else "warning"
                 print(
                     f"::{command} title=Link of the CV::{result.url} ({result.detail})"
                 )
     if other:
         print(f"    not checked: {', '.join(other)} links")
 
-    statuses = [result.status for result in results]
+    statuses: list[str] = [result.status for result in results]
     fine, unverified, failing = (
         statuses.count(status) for status in ("ok", "warning", "fail")
     )

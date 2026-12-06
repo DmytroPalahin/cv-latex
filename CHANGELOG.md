@@ -11,6 +11,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 - Python tooling follows the new version of my uv template, its rules unchanged: 37 Ruff rule groups instead of 33 (`ISC`, `TRY`, `G`, and `ANN`: every function signature of a script is typed), and three ty rules that are off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule)
 - Scripts: the calls to Poppler no longer carry `# noqa: S603` and `S607`, which the template now ignores in every project; `font_facts` of `check_ats.py` has a typed argument
+- Scripts and tests: the type of each variable is written where it is first assigned, and every test function has a typed signature; before, only the signatures of the scripts and some of their variables were typed. What the scripts do does not change
 
 ---
 

@@ -13,10 +13,10 @@ import unicodedata
 
 # A word: letters and digits, with the signs found inside or at the end of technical terms
 # (C/C++, CI/CD, TF-IDF, 99.1%, github.com/name, name@host).
-WORD = re.compile(r"[^\W_]+(?:[+#./'&@:-]+[^\W_]+)*[+#%]*")
+WORD: re.Pattern[str] = re.compile(r"[^\W_]+(?:[+#./'&@:-]+[^\W_]+)*[+#%]*")
 
 # LaTeX commands of the template that stand for a character.
-SYMBOLS = {
+SYMBOLS: dict[str, str] = {
     "\\textperiodcentered": "·",
     "\\textbullet": "•",
     "\\nbrealspace": " ",
@@ -33,7 +33,7 @@ SYMBOLS = {
     "~": " ",
 }
 # A command name ends where its letters end: \sep must not match the start of \separator.
-SYMBOL = re.compile(
+SYMBOL: re.Pattern[str] = re.compile(
     "|".join(
         re.escape(symbol) + (r"(?![A-Za-z])" if symbol[-1].isalpha() else "")
         for symbol in SYMBOLS
@@ -78,10 +78,10 @@ class Line:
 
 def source_lines(tex: Path, body_only: bool = False) -> list[Line]:
     """Lines of a .tex source as plain text; ``body_only`` keeps what is inside the document."""
-    lines = []
-    inside = not body_only
+    lines: list[Line] = []
+    inside: bool = not body_only
     for number, raw in enumerate(tex.read_text(encoding="utf-8").splitlines(), start=1):
-        stripped = raw.strip()
+        stripped: str = raw.strip()
         if stripped.startswith("\\end{document}"):
             break
         if stripped.startswith("\\begin{document}"):
@@ -92,6 +92,7 @@ def source_lines(tex: Path, body_only: bool = False) -> list[Line]:
         if stripped.startswith("%"):
             lines.append(Line(number, True, detex(stripped.lstrip("% "))))
         else:
-            code = re.sub(r"(?<!\\)%.*$", "", raw)  # a comment at the end of the line
+            # a comment at the end of the line is not on the page
+            code: str = re.sub(r"(?<!\\)%.*$", "", raw)
             lines.append(Line(number, False, detex(code)))
     return lines
