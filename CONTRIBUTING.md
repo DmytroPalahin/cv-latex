@@ -328,7 +328,7 @@ Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-
 
 | Ruleset | Applies to | What it enforces |
 | --- | --- | --- |
-| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are signed; no force push, no deletion |
+| [`main.json`](.github/rulesets/main.json) | `main` | a change arrives through a pull request whose **CI** check passed, on a branch up to date with `main`; its commits are [signed](#signed-commits); no force push, no deletion |
 | [`release-tags.json`](.github/rulesets/release-tags.json) | the tags `v*` | a release tag is never moved or deleted |
 
 A change therefore takes the same path, whoever makes it:
@@ -345,7 +345,9 @@ git switch main && git pull            # 5. main, with the merge
 
 - `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with `git switch -c <branch>`
 - **CI** is the last job of [`latex.yml`](.github/workflows/latex.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request
+- **CI** must be reported by GitHub Actions (`integration_id` 15368, in the file, is its application): a status of the same name sent by another tool does not count
 - The branch of a pull request must hold the last commit of `main`: **CI** has then checked exactly what the merge gives. When `main` moved in the meantime (another pull request was merged), `gh pr update-branch` or the button **Update branch** merges `main` into the branch, and CI runs again (about two minutes)
+- No approving review is required: the repository has one maintainer, and GitHub does not let the author of a pull request approve it. The checks take the place of the review
 - The owner can merge a pull request before its checks pass (bypass "for pull requests only"): for an emergency, not as a habit
 - A merge commit keeps the commits of the branch, "Squash and merge" makes one of them. "Rebase and merge" is switched off: GitHub cannot sign the commits it rewrites
 - GitHub deletes the branch of a merged pull request (setting **Automatically delete head branches**)
@@ -359,11 +361,43 @@ gh api -X PUT repos/DmytroPalahin/cv-latex/rulesets/<id> --input .github/ruleset
 gh api -X POST repos/DmytroPalahin/cv-latex/rulesets --input .github/rulesets/main.json         # create it (a new repository)
 ```
 
+To check that GitHub still holds the rules of a file (`jq`: `brew install jq`):
+
+```sh
+# the copy of GitHub against the file: no output when they agree
+gh api repos/DmytroPalahin/cv-latex/rulesets/<id> --jq '{name, target, enforcement, conditions, bypass_actors, rules}' | jq -S . | diff - <(jq -S . .github/rulesets/main.json)
+```
+
+- GitHub writes every option of a rule in its copy, the ones a file leaves out too, with their default value. The files therefore list them all: a line of the comparison is then a real difference
+- The merge methods and the deletion of merged branches are settings of the repository, kept on GitHub only:
+
+```sh
+gh api repos/DmytroPalahin/cv-latex --jq '{allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge}'   # read them
+gh api -X PATCH repos/DmytroPalahin/cv-latex -F allow_rebase_merge=false -F delete_branch_on_merge=true                          # set them (a new repository)
+```
+
+### Signed commits
+
+`main` only takes signed commits, which GitHub shows as **Verified**. Anyone can write a name and an email in a commit; a signature proves that the commit comes from the holder of a key.
+
+```sh
+gpg --list-secret-keys --keyid-format=long     # 1. the key: its id follows the "/" of the line "sec"
+git config --global user.signingkey <key id>   # 2. git signs with this key
+git config --global commit.gpgsign true        # 3. every commit is signed, without -S
+gpg --armor --export <key id>                  # 4. the public key, to add on GitHub: Settings > SSH and GPG keys > New GPG key
+git log --format='%h %G? %s' -5                # 5. check: G is a valid signature, N is none
+```
+
+- Steps 1 to 4 are done once per machine. Without a key yet, GitHub explains how to [create one](https://docs.github.com/en/authentication/managing-commit-signature-verification/generating-a-new-gpg-key); an SSH key can sign as well (`gpg.format ssh`)
+- The email of the key, the `user.email` of git and a verified email of the GitHub account must be the same: otherwise GitHub shows **Unverified**, and the pull request cannot be merged
+- GitHub signs the commits it makes itself: the merge commit of a pull request, a "Squash and merge", the commits of Dependabot. Step 5 shows `E` for them, since the key of GitHub is not on the machine; on GitHub they are **Verified**
+- The release tags are not signed: their ruleset protects them
+
 ---
 
 ## 🔐 Security settings
 
-Four settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their reference.
+Six settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their reference.
 
 | Setting | What it does | Where, in **Settings** |
 | --- | --- | --- |
@@ -371,23 +405,30 @@ Four settings of GitHub complete the rulesets. They are kept on GitHub only, not
 | Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
 | Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the 1st or the 15th | **Advanced Security > Dependabot security updates** |
 | Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
+| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, in the Release job only | **Actions > General > Workflow permissions** |
+| Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
 
-- All four are free for a public repository. The security updates need **Dependabot alerts**, on as well
+- All six are free for a public repository. The security updates need **Dependabot alerts**, on as well
 - The `detect-private-key` hook only knows private keys; secret scanning and push protection know the tokens of many services (GitHub, cloud providers, package registries)
 - A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in the last commit, then push again. A secret named by an alert is already public: revoke it at its service first, then remove it
 - The pull request of a security update is checked by CI and merged like the scheduled ones ([Dependencies](#-dependencies))
 - The rule on pinned actions repeats on GitHub what `make test` checks before the push ([Automation](#-automation))
 - Dependabot alerts do not cover an action pinned by commit hash: in CI, zizmor asks GitHub for the known vulnerabilities of the pinned actions ([Pre-commit hooks](#pre-commit-hooks))
+- Each workflow also declares its permissions itself (`permissions: contents: read`, at the top of the file): the setting of GitHub is the safety net for a workflow that would not
+- The repository stores no secret: the workflows only use the token of their run, which expires when the job ends
+- A pull request from a fork gets a read-only token, whatever its workflow asks for. The first pull request of a new contributor waits for an approval before its workflow runs: the default of GitHub (**Actions > General**)
 
 To read them, and to apply them to a new repository:
 
 ```sh
 gh api repos/DmytroPalahin/cv-latex --jq .security_and_analysis      # secret scanning, push protection, security updates
 gh api repos/DmytroPalahin/cv-latex/actions/permissions              # sha_pinning_required
+gh api repos/DmytroPalahin/cv-latex/actions/permissions/workflow     # the token of the workflows, pull requests by GitHub Actions
 gh api -X PUT repos/DmytroPalahin/cv-latex/vulnerability-alerts      # Dependabot alerts
 gh api -X PUT repos/DmytroPalahin/cv-latex/automated-security-fixes  # Dependabot security updates
 gh api -X PATCH repos/DmytroPalahin/cv-latex -f "security_and_analysis[secret_scanning][status]=enabled" -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
 gh api -X PUT repos/DmytroPalahin/cv-latex/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
+gh api -X PUT repos/DmytroPalahin/cv-latex/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
 ```
 
 ---
@@ -539,7 +580,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
 | `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#-security-settings)) |
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
-| A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed: sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
+| A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | The **Release** job failed: the tag is on GitHub, without a release | the tag is not moved, and a fix of the workflow does not reach it: the run of a tag reads the workflow of its commit. After a network error, **Re-run failed jobs** is enough. Otherwise publish by hand, from the files of the run (kept 30 days): `gh run download <run-id> --dir dist`, write the notes in `notes.md`, then `gh release create vX.Y.Z dist/*/*.pdf dist/*/*.png --title "CV vX.Y.Z" --notes-file notes.md --verify-tag` |
 | A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
