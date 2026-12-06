@@ -1,3 +1,10 @@
+# useful commands:
+#   git check-ignore -v -- <path>         the rule that ignores a path
+#   git status --ignored                  everything that is ignored now
+#   git ls-files -ci --exclude-standard   tracked files that match a rule: a
+#                                         rule does not untrack a file, that
+#                                         takes `git rm --cached <path>`
+
 # ---- local configuration ----
 conf/**/local/**
 # (.gitkeep inside local/ is re-included by the last block of this file)
@@ -39,7 +46,7 @@ Icon[^[:alnum:]]
 .VolumeIcon.icns
 
 # ---- windows ----
-# (Thumbs.db and ehthumbs.db are covered by *.db in the pycharm block)
+# (Thumbs.db and ehthumbs.db are covered by *.db in the databases block)
 [Dd]esktop.ini
 $RECYCLE.BIN/
 *.cab
@@ -76,7 +83,25 @@ $RECYCLE.BIN/
 *.ipr
 *.iws
 *.mtb
+
+# ---- databases ----
 *.db
+*.sqlite
+*.sqlite3
+# side files of an open sqlite database (rollback journal, write-ahead log,
+# shared memory)
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+# duckdb and its write-ahead log
+*.duckdb
+*.duckdb.wal
 
 # ---- c extensions ----
 *.so
@@ -97,6 +122,7 @@ __pycache__/
 *.py[cod]
 # (Jython *$py.class is covered by *.class in the java block)
 .ruff_cache/
+cython_debug/
 
 # ---- packaging ----
 .Python
@@ -148,17 +174,8 @@ coverage.xml
 *.pot
 
 # ---- django ----
+# (db.sqlite3 and its side files: see the databases block)
 local_settings.py
-db.sqlite3-journal
-*.sqlite
-*.sqlite3
-# side files of an open sqlite database (write-ahead log and shared memory)
-*.db-wal
-*.db-shm
-*.sqlite-wal
-*.sqlite-shm
-*.sqlite3-wal
-*.sqlite3-shm
 .static_storage/
 .media/
 .media_storage/
@@ -174,6 +191,7 @@ instance/
 docs/_build/
 
 # ---- pybuilder ----
+.pybuilder/
 target/
 
 # ---- jupyter notebook ----
@@ -197,7 +215,7 @@ celerybeat-schedule*
 
 # ---- sageMath ----
 .sage-mathcloud/
-.sage.py
+*.sage.py
 
 # ---- environments ----
 .env
@@ -392,9 +410,9 @@ cmake_install.cmake
 CTestTestfile.cmake
 
 # ---- coverage and fuzzing by-products ----
-# libFuzzer / sanitizer artefacts, anchored to the repo root
 *.profraw
 *.profdata
+# libFuzzer / sanitizer artefacts, anchored to the repo root
 /crash-*
 /leak-*
 /oom-*
@@ -406,6 +424,15 @@ CTestTestfile.cmake
 # ---- julia ----
 # (Project.toml is committed on purpose)
 Manifest.toml
+
+# ---- r ----
+# session files that r writes into the working directory
+.Rhistory
+.RData
+.Rproj.user/
+# may hold tokens and passwords
+.Renviron
+.httr-oauth
 
 # ---- flex ----
 lex.yy.c
@@ -437,10 +464,15 @@ yarn-error.log*
 *.keystore
 id_rsa*
 id_ed25519*
+id_ecdsa*
+*.ppk
 .netrc
 .aws/
 credentials.json
 service-account*.json
+# google oauth: the downloaded client file and the cached user token
+client_secret*.json
+token.json
 *.secret
 *.secrets
 secrets/
@@ -450,6 +482,9 @@ secrets/
 **/.streamlit/secrets.toml
 # private environment of the JetBrains HTTP client
 http-client.private.env.json
+# kubernetes cluster credentials
+kubeconfig
+*.kubeconfig
 
 # ---- terraform / IaC ----
 # (keep .terraform.lock.hcl committed)
@@ -474,13 +509,21 @@ override.tf.json
 
 # ---- docker / local services ----
 docker-compose.override.yml
+docker-compose.override.yaml
+compose.override.yml
 compose.override.yaml
 pgdata/
 postgres-data/
+# redis started outside docker writes its snapshot and append-only file into
+# the directory it runs in
+*.rdb
+*.aof
 
 # ---- data / ml tooling ----
-# mlflow writes mlruns/ wherever it is started, so it matches at any depth
+# mlflow writes mlruns/ (and its server mlartifacts/) wherever it is started,
+# so they match at any depth
 mlruns/
+mlartifacts/
 # dataset folders, anchored to the repo root (like data/)
 /dataset/
 /exploration/
@@ -497,14 +540,12 @@ mlruns/
 *.pth
 *.ckpt
 *.safetensors
-# local duckdb databases and their write-ahead log
-*.duckdb
-*.duckdb.wal
 # optional, if data files must never be committed:
 # *.parquet
 # *.csv
 wandb/
 lightning_logs/
+catboost_info/
 .dvc/cache
 # (.dvc/tmp is covered by tmp/, derby.log by *.log)
 .dvc/config.local
@@ -525,6 +566,11 @@ dbt_modules/
 CLAUDE.local.md
 .aider*
 /.claude/settings.local.json
+# worktrees that claude code creates for parallel sessions
+/.claude/worktrees/
+# memory of subagents: agent-memory-local/ is the private scope;
+# agent-memory/ is the project scope, meant to be shared with the team:
+# delete its line to commit it
 /.claude/agent-memory/
 /.claude/agent-memory-local/
 
