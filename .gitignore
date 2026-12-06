@@ -586,7 +586,7 @@ CLAUDE.local.md
 /src/old/
 # personal photo (not published)
 /resources/img/photo.png
-# en / fr: publish only the base Data Engineer CV (-d)
+# en / fr: publish only the base Data Engineer CV
 /src/en/*
 !/src/en/cv-dmytro-palahin-en.tex
 !/src/en/cv-dmytro-palahin-en.pdf
