@@ -7,17 +7,21 @@ must name a file that exists: a renamed CV breaks no download button unnoticed.
 
 from pathlib import Path
 import re
+from typing import TYPE_CHECKING
 import unicodedata
-from urllib.parse import unquote, urlsplit
+from urllib.parse import SplitResult, unquote, urlsplit
 
 import pytest
 
-ROOT = Path(__file__).resolve().parent.parent
-DOCS = ["README.md", "README.fr.md", "CONTRIBUTING.md", "CHANGELOG.md"]
-REPOSITORY = "/DmytroPalahin/cv-latex/"
-CODE_BLOCK = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
-HEADING = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
-LINK = re.compile(r"\]\(([^)\s]+)\)|(?:href|src)=\"([^\"]+)\"")
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+ROOT: Path = Path(__file__).resolve().parent.parent
+DOCS: list[str] = ["README.md", "README.fr.md", "CONTRIBUTING.md", "CHANGELOG.md"]
+REPOSITORY: str = "/DmytroPalahin/cv-latex/"
+CODE_BLOCK: re.Pattern[str] = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
+HEADING: re.Pattern[str] = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
+LINK: re.Pattern[str] = re.compile(r"\]\(([^)\s]+)\)|(?:href|src)=\"([^\"]+)\"")
 
 
 def prose(path: Path) -> str:
@@ -28,7 +32,7 @@ def prose(path: Path) -> str:
 def anchor(heading: str) -> str:
     """Anchor GitHub gives a heading: lower case, spaces as hyphens; only letters, marks,
     digits, "_" and "-" are kept, so an emoji is dropped but its variation selector stays."""
-    kept = (
+    kept: Iterator[str] = (
         char
         for char in heading.lower()
         if char in " -" or unicodedata.category(char)[0] in "LMN" or char == "_"
@@ -40,8 +44,9 @@ def anchors(path: Path) -> set[str]:
     """Anchors of the headings of a Markdown file; a repeated heading gets -1, -2..."""
     found: set[str] = set()
     for heading in HEADING.findall(prose(path)):
-        base = name = anchor(heading)
-        number = 0
+        base: str = anchor(heading)
+        name: str = base
+        number: int = 0
         while name in found:
             number += 1
             name = f"{base}-{number}"
@@ -56,9 +61,9 @@ def links(path: Path) -> list[str]:
 
 def target(link: str, source: Path) -> tuple[Path, str] | None:
     """File of the repository a link points to, and its anchor; None for another site."""
-    parts = urlsplit(link)
+    parts: SplitResult = urlsplit(link)
     if parts.scheme in {"http", "https"}:
-        path = unquote(parts.path)
+        path: str = unquote(parts.path)
         if parts.netloc != "github.com" or not path.startswith(REPOSITORY):
             return None
         path = path.removeprefix(REPOSITORY)
@@ -67,16 +72,16 @@ def target(link: str, source: Path) -> tuple[Path, str] | None:
                 return ROOT / path.removeprefix(prefix), parts.fragment
         if path.startswith("releases/latest/download/"):
             # the release holds the PDFs of src/<lang>/ under their own names
-            name = Path(path).name
+            name: str = Path(path).name
             return next(ROOT.glob(f"src/*/{name}"), ROOT / "src" / name), ""
         return None
     if parts.scheme:  # mailto:, tel:
         return None
-    file = source.parent / unquote(parts.path) if parts.path else source
+    file: Path = source.parent / unquote(parts.path) if parts.path else source
     return file, unquote(parts.fragment)
 
 
-def test_anchor_as_github_writes_it():
+def test_anchor_as_github_writes_it() -> None:
     assert anchor("⚙️ Build locally") == "️-build-locally"
     assert anchor("\U0001f680 CI/CD") == "-cicd"
     assert anchor("After a change of a Python script (`scripts/`, `tests/`)") == (
@@ -85,10 +90,10 @@ def test_anchor_as_github_writes_it():
 
 
 @pytest.mark.parametrize("doc", DOCS)
-def test_links_to_the_repository_open(doc):
-    broken = []
+def test_links_to_the_repository_open(doc: str) -> None:
+    broken: list[str] = []
     for link in links(ROOT / doc):
-        found = target(link, ROOT / doc)
+        found: tuple[Path, str] | None = target(link, ROOT / doc)
         if found is None:
             continue
         file, fragment = found
@@ -99,16 +104,16 @@ def test_links_to_the_repository_open(doc):
     assert not broken, "\n".join(broken)
 
 
-def test_each_readme_links_to_the_other_language():
+def test_each_readme_links_to_the_other_language() -> None:
     assert "README.fr.md" in links(ROOT / "README.md")
     assert "README.md" in links(ROOT / "README.fr.md")
 
 
-def test_both_readmes_link_the_same_files():
+def test_both_readmes_link_the_same_files() -> None:
     """Same CVs, previews and certificates in English and in French."""
 
     def offered(doc: str) -> set[Path]:
-        files = {
+        files: set[Path] = {
             found[0]
             for link in links(ROOT / doc)
             if (found := target(link, ROOT / doc))
