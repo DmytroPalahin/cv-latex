@@ -192,6 +192,7 @@ cv-latex/
 │   └── example-offer.txt                # fictional offer to try make match
 ├── tests/                               # unit tests of the scripts and of the Markdown links (pytest)
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
+├── .editorconfig                        # how the editor writes each file type: encoding, line endings, indentation
 ├── .pre-commit-config.yaml              # git hooks run before each commit (make hooks)
 ├── .python-version                      # Python version of the scripts, read by uv
 ├── CHANGELOG.md
