@@ -91,6 +91,11 @@ indent_size = 2
 [*.{csproj,vbproj,fsproj,props,targets}]
 indent_size = 2
 
+# shell: the indent of the Google style guide and of most projects that set
+# one; shfmt takes it from this file
+[*.{sh,bash,zsh}]
+indent_size = 2
+
 # ---- whitespace that must stay ----
 # two spaces at the end of a line are a line break in Markdown
 [*.{md,markdown,mdx,Rmd,rmd,qmd}]
@@ -110,6 +115,20 @@ trim_trailing_whitespace = false
 # snapshots of test output (jest, vitest, insta, syrupy)
 [*.{snap,ambr}]
 trim_trailing_whitespace = false
+
+# ---- cv-latex ----
+# what differs in this project; these sections stay below the general ones,
+# because a later section wins, and above the next block, so that
+# third-party code is still left alone
+
+# the LaTeX sources: an \item starts four columns in, and its next lines are
+# aligned under its text by hand
+[*.tex]
+indent_size = 4
+
+# the rulesets of GitHub are written with four spaces
+[.github/rulesets/*.json]
+indent_size = 4
 
 # ---- files that keep their own style ----
 # `unset` leaves a property to the editor, as if this file did not set it
@@ -167,20 +186,3 @@ indent_size = unset
 # [db/generated/*.sql]
 # charset = utf-16le
 # end_of_line = crlf
-
-# ---- cv-latex ----
-# what differs in this project; these sections stay last, because a later
-# section wins
-
-# the LaTeX sources: an \item starts four columns in, and its next lines are
-# aligned under its text by hand
-[*.tex]
-indent_size = 4
-
-# the rulesets of GitHub are written with four spaces
-[.github/rulesets/*.json]
-indent_size = 4
-
-# build.sh of the LinkedIn banner and of the social preview
-[*.sh]
-indent_size = 2
