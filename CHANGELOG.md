@@ -9,7 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Added
 
-- `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the project does (a tab in the `Makefile`, two spaces in YAML and Markdown, four in Python and TOML). Its last sections hold what differs here: four spaces in the `.tex` sources and in the rulesets, two in the `build.sh` scripts. VS Code reads it through the EditorConfig extension
+- `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the project does (a tab in the `Makefile`, two spaces in YAML, Markdown and shell scripts, four in Python and TOML). Its `cv-latex` section holds what differs here: four spaces in the `.tex` sources and in the rulesets. VS Code reads it through the EditorConfig extension
 
 ### Changed
 

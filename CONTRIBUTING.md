@@ -299,7 +299,7 @@ uv run pre-commit uninstall          # git no longer runs them
 | `.yml`, `.md`, `build.sh` | two spaces |
 
 - Every text file is UTF-8 with `LF` line endings, ends with one newline and has no space at the end of a line (in Markdown, two spaces are a line break and stay)
-- The file is that of my template, the same in every project of mine. Its last sections, under `cv-latex`, hold what differs here: four spaces in a `.tex` and in the rulesets, two in a shell script
+- The file is that of my template, the same in every project of mine. Its `cv-latex` section, below the general ones, holds what differs here: four spaces in a `.tex` and in the rulesets
 - It sets what the Tab key inserts and what the editor does when it saves; it does not re-indent the lines that exist. Lines aligned by hand, such as the text of an `\item` under its first line, stay as they are
 - GitHub, the JetBrains editors, Neovim, Vim and Xcode read it on their own; VS Code needs the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig)
 
