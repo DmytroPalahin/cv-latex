@@ -288,6 +288,21 @@ uv run pre-commit uninstall          # git no longer runs them
 - In CI, zizmor receives the token of the run and asks GitHub two more things: whether an action has a known vulnerability, and whether each commit hash belongs to the repository of its action. Here, without a token, it skips both
 - CI runs every hook on every file; Ruff, ty and pytest there run through `make test`, the step after
 
+### Editor settings
+
+[`.editorconfig`](.editorconfig) tells the editor how each kind of file is written, so that a file is already right when it is saved and the hooks have nothing to repair:
+
+| Files | Indentation |
+| --- | --- |
+| `Makefile` | a tab |
+| `.py`, `.toml`, `.tex`, the rulesets (`.json`) | four spaces |
+| `.yml`, `.md`, `build.sh` | two spaces |
+
+- Every text file is UTF-8 with `LF` line endings, ends with one newline and has no space at the end of a line (in Markdown, two spaces are a line break and stay)
+- The file is that of my template, the same in every project of mine. Its last sections, under `cv-latex`, hold what differs here: four spaces in a `.tex` and in the rulesets, two in a shell script
+- It sets what the Tab key inserts and what the editor does when it saves; it does not re-indent the lines that exist. Lines aligned by hand, such as the text of an `\item` under its first line, stay as they are
+- GitHub, the JetBrains editors, Neovim, Vim and Xcode read it on their own; VS Code needs the [EditorConfig extension](https://marketplace.visualstudio.com/items?itemName=EditorConfig.EditorConfig)
+
 ---
 
 ## ✍️ Editing rules (ATS)
@@ -483,6 +498,7 @@ A commit subject is one emoji for the type of the change, then the type with its
 | `ats`, `links`, `match`, `scripts`, `docs` | the scripts and their tests (`docs`: the test of the Markdown links) |
 | `readme`, `contributing`, `changelog` | the Markdown files |
 | `make`, `hooks`, `deps` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock` |
+| `git`, `editorconfig` | `.gitignore` and `.gitattributes`; `.editorconfig` |
 | `latex`, `links`, `dependabot`, `rulesets` | the workflows, `dependabot.yml` and the rulesets |
 
 - One topic per commit: several small commits rather than one large one. A change of the CV text, then its own `👷 build(cv)` commit for the rebuilt PDFs and previews
@@ -566,6 +582,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `actionlint … Failed`, on `git commit` | a mistake in a workflow: each message gives the file, the line and the column, and ends with its rule in brackets (`[expression]`, `[job-needs]`, `[shellcheck]`). A code such as `SC2086` is a rule of shellcheck: `https://www.shellcheck.net/wiki/SC2086` explains it |
 | `zizmor … Failed`, on `git commit` | a security finding in a workflow, `dependabot.yml` or `.pre-commit-config.yaml`: the message gives the rule in brackets, the line, and a link to the page of the rule. Fix it, or accept it with `# zizmor: ignore[<rule>]` and the reason, on the line it points to |
 | `private file, listed in .gitignore`, on `git commit` | a private file is in the commit: `git restore --staged <file>` |
+| The Tab key inserts the wrong indentation (two spaces in a `.tex`, four in a workflow) | the editor does not read [`.editorconfig`](.editorconfig): in VS Code, install the EditorConfig extension ([editor settings](#editor-settings)) |
 | The editor sorts the imports in another order than `make test` (`I001` comes back after each save) | the editor runs Ruff with its own settings instead of `pyproject.toml` (in VS Code: `"ruff.configurationPreference": "editorOnly"`). Give both the same `src` list, `["scripts", "src", "tests"]`. The terminal, the hooks and CI are the reference |
 | `The lockfile at uv.lock needs to be updated`, in CI | `pyproject.toml` changed without `uv.lock`: run `uv lock` and commit both files |
 | `ModuleNotFoundError`, or import errors that make no sense | the environment is out of date or damaged: `uv sync`; if that is not enough, [rebuild it](#rebuilding-the-environment) |

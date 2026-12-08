@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Added
+
+- `.editorconfig`, the file of my template: the editor writes every text file in UTF-8 with `LF` line endings, one final newline and no space at the end of a line, and indents each file type as the project does (a tab in the `Makefile`, two spaces in YAML and Markdown, four in Python and TOML). Its last sections hold what differs here: four spaces in the `.tex` sources and in the rulesets, two in the `build.sh` scripts. VS Code reads it through the EditorConfig extension
+
 ### Changed
 
 - Python tooling follows the new version of my uv template, its rules unchanged: 37 Ruff rule groups instead of 33 (`ISC`, `TRY`, `G`, and `ANN`: every function signature of a script is typed), and three ty rules that are off by default (a name assigned only in some branches, a bare `list` or `dict` in an annotation, a `# ty: ignore` without the name of its rule)
