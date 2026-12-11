@@ -5,6 +5,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ---
 
+## [Unreleased]
+
+### Added
+
+- Reserve, both CVs: the link to my X profile, commented in the contact line of the header. Active, the line is 41 pt too long: it wraps, and the Interests section moves to a second page. It fits in photo mode, or on one line without the city. The six text extractors read it as `x.com/dmitry_plhn`, and the page answers `make links`
+
+---
+
 ## [v3.3.0] - 2026-12-08
 
 ### Added

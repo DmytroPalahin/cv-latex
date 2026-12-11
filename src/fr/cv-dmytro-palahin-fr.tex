@@ -161,7 +161,12 @@
         \mbox{\href{mailto:dmytro.palahin@gmail.com}{dmytro.palahin@gmail.com}}%
         \ifshowphoto\par\else\sep\fi   % mode photo : contacts sur deux lignes
         \mbox{\href{https://www.linkedin.com/in/dmytro-palahin/}{linkedin.com/in/dmytro-palahin}}\sep
-        \mbox{\href{https://github.com/DmytroPalahin}{github.com/DmytroPalahin}}\par}%
+        \mbox{\href{https://github.com/DmytroPalahin}{github.com/DmytroPalahin}}%
+        %% Reserve : profil X. Avec lui la ligne depasse de 41 pt : elle passe sur deux lignes, et
+        %%   CENTRES D'INTERET part en page 2. Il tient en mode photo, ou sur une ligne sans « Paris, France »
+        %%   (teste le 2026-12-11)
+        % \sep \mbox{\href{https://x.com/dmitry_plhn}{x.com/dmitry\_plhn}}%
+        \par}%
     \vspace{1pt}
     {\small \B{Langues :} Français - \B{C1}\dotsep Anglais - \B{C1}\dotsep
         Ukrainien - \B{natif}\dotsep Russe - \B{bilingue}\par}%
