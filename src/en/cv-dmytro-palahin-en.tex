@@ -160,7 +160,11 @@
         \mbox{\href{mailto:dmytro.palahin@gmail.com}{dmytro.palahin@gmail.com}}%
         \ifshowphoto\par\else\sep\fi   % photo mode: contacts on two lines
         \mbox{\href{https://www.linkedin.com/in/dmytro-palahin/}{linkedin.com/in/dmytro-palahin}}\sep
-        \mbox{\href{https://github.com/DmytroPalahin}{github.com/DmytroPalahin}}\par}%
+        \mbox{\href{https://github.com/DmytroPalahin}{github.com/DmytroPalahin}}%
+        %% Reserve: X profile. With it the line is 41 pt too long: it wraps, and INTERESTS moves to page 2.
+        %%   It fits in photo mode, or on one line without "Paris, France" (tested 2026-12-11)
+        % \sep \mbox{\href{https://x.com/dmitry_plhn}{x.com/dmitry\_plhn}}%
+        \par}%
     \vspace{1pt}
     {\small \B{Languages:} English - \B{C1}\dotsep French - \B{C1}\dotsep
         Ukrainian - \B{native}\dotsep Russian - \B{bilingual}\par}%
