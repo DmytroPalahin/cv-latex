@@ -39,6 +39,7 @@ The README is written twice: `README.md` in English, the page GitHub shows first
 - **pdfLaTeX** with `latexmk`: [TeX Live](https://www.tug.org/texlive/) / [MacTeX](https://www.tug.org/mactex/) 2021 or newer, or [MiKTeX](https://miktex.org/)
 - Packages: `lmodern`, `microtype`, `enumitem`, `geometry`, `hyperref`, `bookmark`, `babel` (english, french); for the LinkedIn banner: `standalone`, `tikz`, `inter`, `etoolbox`
 - Optional, for the `make` shortcuts: GNU Make (preinstalled on macOS) and [Poppler](https://poppler.freedesktop.org/) for `pdfinfo`, `pdftotext` and `pdftoppm` (`brew install poppler`)
+- Optional, for `make links`: [lychee](https://lychee.cli.rs/) (`brew install lychee`), which reads the links of the Markdown files
 - Optional, for the Python scripts (`make ats`, `links`, `match`, `test`): [uv](https://docs.astral.sh/uv/) (`brew install uv`). The first `uv run` creates the environment in `.venv`, with the Python version of `.python-version` (uv downloads it if it is missing) and the package versions of `uv.lock`: there is nothing to install by hand. The commands are listed under [Python scripts and uv](#python-scripts-and-uv)
 
 ### First run, step by step
@@ -63,10 +64,10 @@ For a first contact with the repository: every command, in the order to run it, 
 | 7 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en.png`, and the same line for `fr` |
 | 8 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
 | 9 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
-| 10 | `make links` | requests every web link of the PDFs (needs the network) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
+| 10 | `make links` | requests every link of the Markdown files and every web link of the PDFs (needs the network and lychee) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
 | 11 | a branch, `git commit`, `git push`, a pull request ([the five commands](#-branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
 
-Steps 6 to 10 in one line: `make && make preview && make check && make ats && make links`.
+Steps 6 to 10 in one line: `make && make preview && make build-check && make ats && make links`.
 
 #### After a change of a Python script (`scripts/`, `tests/`)
 
@@ -113,20 +114,21 @@ latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-bui
 ### Try and check a change
 
 ```sh
-make try      # test build in /tmp/latex-build/try: nothing in the repository changes
-make check    # the CI checks: one page, extractable text, PDF up to date
-make ats      # six text extractors read the PDFs next to the sources
-make links    # every web link of the PDFs still opens (needs the network)
+make try           # test build in /tmp/latex-build/try: nothing in the repository changes
+make build-check   # the checks of the Build job of CI: one page, extractable text, PDF up to date
+make check         # everything CI checks: the hooks, the commit messages, the tests, then build-check and ats
+make ats           # six text extractors read the PDFs next to the sources
+make links         # the links of the Markdown files (lychee) and of the PDFs still open (needs the network)
 ```
 
 - `make try` prints the page count and the lines of text that change compared with the current PDF, so a line that wraps or a section pushed to a second page shows at once
-- `make check` is the gate before a commit: run `make` first, otherwise the PDF is reported as out of date
+- `make build-check` is the gate before a commit of a CV: run `make` first, otherwise the PDF is reported as out of date. `make check` is the gate before a push: it runs `build-check` and `ats` after the hooks, the messages of the commits of the branch and the tests
 - `make ats` reads each PDF with Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF and PDFium. It fails when an extractor reads other words than the rest, when a word read from the PDF is not a word of the `.tex` source (glued, cut in two or hyphenated), when the sections are not in the order of the source, or when a font has no Unicode map. A keyword of `pdfkeywords` that is not in the text of the page gives a warning
 - `make links` fails on a page that does not exist (HTTP 404 or 410, unknown host). A site that refuses automated requests (LinkedIn, Udemy) gives a warning, not a failure: open that link by hand from time to time
-- `L=fr` limits a command to one language; `CVS=src/fr/other/<file>.tex` runs `build`, `try`, `check`, `ats`, `links`, `match` or `watch` on another `.tex`
+- `L=fr` limits a command to one language; `CVS=src/fr/other/<file>.tex` runs `build`, `try`, `build-check`, `ats`, `links`, `match` or `watch` on another `.tex`
 - `make watch` repeats the test build on every save (stop it with Ctrl-C)
 - `make clean` deletes `/tmp/latex-build`: the auxiliary files of `latexmk` and the test builds. Nothing in the repository is removed
-- Three more options work with these commands: `PAGES=2` for a CV of two pages (`make`, `try`, `check` and `ats` then expect two), `BUILD_DIR=/path` to keep the auxiliary files and the test builds somewhere else than `/tmp/latex-build` (an absolute path without spaces), `V=1` to show the output of `latexmk`
+- Three more options work with these commands: `PAGES=2` for a CV of two pages (`make`, `try`, `build-check` and `ats` then expect two), `BUILD_DIR=/path` to keep the auxiliary files and the test builds somewhere else than `/tmp/latex-build` (an absolute path without spaces), `V=1` to show the output of `latexmk`
 - `make help` lists every command and option
 
 ### Match a job offer
@@ -201,17 +203,25 @@ Every command runs from the repository root. `uv run` first brings `.venv` in li
 
 #### `make` commands that run uv
 
-Five commands of `make` are shortcuts for a uv command: day to day, `make` is enough. Only `make hooks` may modify a file: when a hook repairs one.
+These commands of `make` are shortcuts for a uv command: day to day, `make` is enough. Only `make setup`, `make hooks`, `make lint` and `make update` may modify a file: when a hook repairs one.
 
 | `make` command | What it runs |
 | --- | --- |
 | `make ats` | `uv run scripts/check_ats.py --pages 1 <the two PDFs>` |
-| `make links` | `uv run scripts/check_links.py <the two PDFs>` |
+| `make links` | `lychee --config .lychee.toml './**/*.md'`, then `uv run scripts/check_links.py <the two PDFs>` |
 | `make match OFFER=offer.txt` | `uv run scripts/match_offer.py offer.txt --cv <the en .tex> --cv <the fr .tex>` |
 | `make test` | `uv run ruff check scripts tests`, then `uv run ruff format --check scripts tests`, then `uv run ty check`, then `uv run pytest -q` |
 | `make hooks` | `uv run pre-commit install`, then `uv run pre-commit run --all-files` |
+| `make setup` | `uv sync --locked`, then `uv run pre-commit install --install-hooks --hook-type pre-commit --hook-type commit-msg` |
+| `make lint` | `SKIP=pytest uv run pre-commit run --all-files --show-diff-on-failure`: every hook but the tests |
+| `make commits` | `uv run python scripts/commit_msg.py --range origin/main..HEAD` (`RANGE=` another range) |
+| `make coverage` | `uv run pytest --cov`: the tests, then the lines of `scripts/` they do not reach |
+| `make changelog` | `uv run python scripts/changelog.py check` |
+| `make notes VERSION=vX.Y.Z` | `uv run python scripts/changelog.py notes vX.Y.Z`: the notes the release will get |
+| `make release-check VERSION=vX.Y.Z` | the checks of the Release workflow before a tag: `pyproject.toml` and `CHANGELOG.md` committed, the version of `pyproject.toml`, the notes, `HEAD` on `main` |
+| `make update` | `uv run pre-commit autoupdate`, then `uv lock --upgrade`: what Dependabot proposes, at once |
 
-The other commands of `make` (`make`, `try`, `check`, `preview`, `banner`, `social`, `watch`, `clean`) do not use uv: they call `latexmk` and Poppler.
+The other commands of `make` (`make`, `try`, `build-check`, `preview`, `banner`, `social`, `watch`, `clean`) do not use uv: they call `latexmk` and Poppler.
 
 #### uv commands without a `make` shortcut
 
@@ -285,7 +295,7 @@ uv run pre-commit uninstall          # git no longer runs them
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
-- No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make check`)
+- No hook modifies a `.tex`: the CVs change by hand only, and their build stays a step of its own (`make`, then `make build-check`)
 - The general hooks come from the [pre-commit-hooks](https://github.com/pre-commit/pre-commit-hooks) project, at the `rev` written in the file: Dependabot proposes a new `rev` twice a month. Ruff, ty and pytest run with `uv run`, so the hooks, `make test` and CI use the same versions
 - [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are packages of `uv.lock`. actionlint starts through `uv run`, so the same shellcheck reads the `run` steps here and in CI
 - A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it: `# zizmor: ignore[<rule>]`. None is in place today
@@ -333,7 +343,7 @@ The checks of the repository run in three places, each one a safety net for the 
 | Every Monday, and when a PDF changes | every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
 | On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
 
-- The local commands repeat CI: `make check` and `make ats` the build jobs, `make test` and `make hooks` the Scripts job, `make links` the link check
+- The local commands repeat CI: `make build-check` and `make ats` the build jobs, `make lint`, `make commits` and `make test` the other jobs (`make check` runs them all), `make links` the link check
 - Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and GitHub refuses a run that calls an action by tag ([Security settings](#-security-settings)). `make test` also checks that CI looks for the same ATS keywords as `make check`
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
@@ -373,7 +383,7 @@ git switch main && git pull            # 5. main, with the merge
 - GitHub deletes the branch of a merged pull request (setting **Automatically delete head branches**)
 - A release tag that points to the wrong commit is not moved: the fix gets the next `PATCH` version
 
-To change a rule: edit the file, merge it, then send it to GitHub.
+To change a rule: edit the file, merge it, then send it to GitHub with `make rulesets` (it updates each ruleset of `.github/rulesets/`, or creates it in a new repository). `make rulesets-check` compares the copy of GitHub with the files: one `✓` line per ruleset when they agree. Both need `gh` and `jq`; by hand:
 
 ```sh
 gh api repos/DmytroPalahin/cv-latex/rulesets --jq '.[] | "\(.id) \(.name)"'                       # the id of each ruleset
@@ -438,7 +448,7 @@ Six settings of GitHub complete the rulesets. They are kept on GitHub only, not 
 - The repository stores no secret: the workflows only use the token of their run, which expires when the job ends
 - A pull request from a fork gets a read-only token, whatever its workflow asks for. The first pull request of a new contributor waits for an approval before its workflow runs: the default of GitHub (**Actions > General**)
 
-To read them, and to apply them to a new repository:
+`make github-settings` applies them all, with the description, the topics and the merge methods of the repository; it can run again at any time. To read them, and to apply them one by one:
 
 ```sh
 gh api repos/DmytroPalahin/cv-latex --jq .security_and_analysis      # secret scanning, push protection, security updates
@@ -534,10 +544,12 @@ A commit subject is one emoji for the type of the change, then the type with its
 
 ```sh
 # 1. the CVs are built and pass every check
-make && make preview && make check && make ats && make links
-# 2. on a branch: in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD"
+make && make preview && make check && make links
+# 2. on a branch: in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD",
+#    and write X.Y.Z as the version of pyproject.toml (then uv lock)
 git switch -c release/vX.Y.Z
-git add CHANGELOG.md
+make notes VERSION=vX.Y.Z              # the notes the release will get
+git add CHANGELOG.md pyproject.toml uv.lock
 git commit -m "🚀 chore(release): vX.Y.Z"
 git push -u origin release/vX.Y.Z
 # 3. the pull request; once CI is green, merge it
@@ -545,6 +557,7 @@ gh pr create --fill
 gh pr merge --merge --delete-branch
 # 4. tag the merge commit on main and push the tag
 git switch main && git pull
+make release-check VERSION=vX.Y.Z      # the version, the notes, HEAD on main
 git tag vX.Y.Z
 git push origin vX.Y.Z
 # -> GitHub Actions builds the PDFs and publishes the release
@@ -561,14 +574,14 @@ git push origin vX.Y.Z
 
 ## 🩹 Troubleshooting
 
-A check that fails prints a line that starts with `FAIL:` or `error:`, and `make` ends with a line such as `make: *** [check] Error 1`.
+A check that fails prints a line that starts with `FAIL:` or `error:`, and `make` ends with a line such as `make: *** [build-check] Error 1`.
 
 ### The CV and its checks
 
 | Symptom | Cause and fix |
 | --- | --- |
 | `FAIL: 2 pages, expected 1` | the CV no longer fits on one page: shorten a line or move one to the Reserve, then `make try` again |
-| `FAIL: … does not match its source, run 'make'` | the PDF is older than its `.tex`: run `make`, then `make check` again |
+| `FAIL: … does not match its source, run 'make'` | the PDF is older than its `.tex`: run `make`, then `make build-check` again |
 | `error: src/en/….tex did not compile (full log: …)` | a LaTeX error: the lines above give the file, the line number and the message; `make try V=1` shows the whole output of `latexmk` |
 | ``! LaTeX Error: File `enumitem.sty' not found`` | a LaTeX package is missing: `sudo tlmgr install enumitem` (TeX Live, MacTeX), or the MiKTeX console |
 | `error: 'latexmk' not found` | TeX is not installed, or not yet in the `PATH`: after installing MacTeX, open a new terminal (MacTeX adds `/Library/TeX/texbin`) |

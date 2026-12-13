@@ -13,12 +13,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - Reserve, both CVs: German at A2/B1, commented at the end of the language line of the header. Active, the line still fits (432 pt of the 549 available in the English CV, 420 pt in the French one), nothing moves on the page, and the six text extractors read it on the line of the languages
 - Pre-commit hooks of my newest projects: `mixed-line-ending`, markdownlint (rules in `.markdownlint-cli2.yaml`), the workflows and `dependabot.yml` against the schemas of GitHub, the form of `CHANGELOG.md` and the message of each commit; `make hooks` installs the hook of the message too
 - `scripts/changelog.py` (`check`, and `notes vX.Y.Z` for a release) and `scripts/commit_msg.py` (one message, or a range of commits), with their tests
+- `make` targets of my newest projects: `setup`, `lint`, `commits`, `coverage`, `changelog`, `notes`, `release-check`, `update`, and `github-settings`, `rulesets`, `rulesets-check` for the settings kept on GitHub; `make help` lists every target with its line of help
+- `tests/test_makefile.py`: every target has a line of help and is `.PHONY`, and a document or a workflow names only targets that exist
 
 ### Changed
 
 - Python 3.13 (`.python-version`), as in my newest projects; `requires-python` stays `>=3.12`
 - `pyproject.toml`: the README, the license, the author and the links of the repository
 - `.gitattributes`: the tests, the social preview and the LinkedIn banner are left out of the language bar of GitHub, and the development files (`.github/`, the hooks, the tests, the settings of markdownlint and lychee, the social preview) out of the source archives of a release
+- `make check` runs everything CI checks: the hooks, the commit messages, the tests, then the checks of the CVs, which are now `make build-check`
+- `pyproject.toml` holds the version of the last release (3.3.0): `make release-check` compares it with the tag
 
 ---
 

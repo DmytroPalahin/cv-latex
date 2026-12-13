@@ -212,17 +212,18 @@ cv-latex/
 Requirements: **pdfLaTeX** with `latexmk`, from [TeX Live](https://www.tug.org/texlive/) / [MacTeX](https://www.tug.org/mactex/) 2021 or newer, or [MiKTeX](https://miktex.org/). The `make` shortcuts also use [Poppler](https://poppler.freedesktop.org/) for the checks and the previews (`brew install poppler`), and [uv](https://docs.astral.sh/uv/) for the Python scripts (`brew install uv`).
 
 ```sh
-make            # build both CVs (make en, make fr: one of them)
-make try        # test build outside the repository: page count and changed lines
-make check      # the CI checks: one page, extractable text, PDF up to date
-make ats        # six text extractors read the PDFs, as an ATS does
-make links      # every web link of the PDFs still opens
+make               # build both CVs (make en, make fr: one of them)
+make try           # test build outside the repository: page count and changed lines
+make build-check   # the checks of the Build job: one page, extractable text, PDF up to date
+make check         # everything CI checks: the hooks, the commit messages, the tests and the CVs
+make ats           # six text extractors read the PDFs, as an ATS does
+make links         # the links of the Markdown files (lychee) and of the PDFs still open
 make match OFFER=offer.txt    # skills of a job offer: in the CV, in its Reserve, missing
-make preview    # regenerate the README previews
-make banner     # LinkedIn banner: PNG and PDF, French and English, light and dark
-make social     # social preview of the repository: PNG, light and dark
-make test       # lint and unit tests of the Python scripts
-make hooks      # install the git hooks, once per clone: checks before each commit
+make preview       # regenerate the README previews
+make banner        # LinkedIn banner: PNG and PDF, French and English, light and dark
+make social        # social preview of the repository: PNG, light and dark
+make test          # lint and unit tests of the Python scripts
+make setup         # once per clone: the Python environment and the git hooks
 ```
 
 `make help` lists every command and option. `make` only wraps `latexmk` and the Python scripts; the explicit form of a build, from the repository root, is:
