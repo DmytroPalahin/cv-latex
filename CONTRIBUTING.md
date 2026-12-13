@@ -4,15 +4,27 @@ This repository holds my personal CV: its content is mine, so pull requests that
 
 The template and the tools around it are open to everyone:
 
-- 🐛 a bug in a script, the `Makefile` or a workflow: open an issue
+- 🐛 a bug in a script, the `Makefile` or a workflow: open an [issue](https://github.com/DmytroPalahin/cv-latex/issues/new/choose), from its form
 - 💡 an idea for the template or the checks (ATS, links, job-offer matching): open an issue to discuss it
 - 📝 a typo or a broken link in the documentation
+- 🔐 a security problem: report it privately, as [SECURITY.md](SECURITY.md) says, never in a public issue
 
 To reuse the template for your own CV, **fork** the repository and adapt it under the [MIT License](LICENSE).
 
-The rest of this document is the manual of the repository. It doubles as my own checklist.
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). The rest of this document is the manual of the repository, and doubles as my own checklist; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) says how the CV is built and checked, and why.
 
-**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Security settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
+| To | Read |
+| --- | --- |
+| run the repository for the first time | [First run, step by step](#first-run-step-by-step) |
+| change a CV | [Try and check a change](#try-and-check-a-change), [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) |
+| work on the tooling | [Python scripts and uv](#python-scripts-and-uv), [Pre-commit hooks](#pre-commit-hooks), [Automation](#-automation), [Dependencies](#-dependencies) |
+| open an issue or a pull request | [Issues and pull requests](#-issues-and-pull-requests) |
+| write a commit | [Commit messages](#-commit-messages) |
+| make a release | [Changelog and releases](#-changelog-and-releases) |
+| understand a refusal of GitHub | [Branch and tag rules](#-branch-and-tag-rules), [Security settings](#-security-settings) |
+| get out of an error | [Troubleshooting](#-troubleshooting) |
+
+**Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Issues and pull requests](#-issues-and-pull-requests) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Security settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
 
 ---
 
@@ -331,6 +343,39 @@ uv run pre-commit uninstall          # git no longer runs them
 
 ---
 
+## 🔀 Issues and pull requests
+
+Every change starts with an [issue](https://github.com/DmytroPalahin/cv-latex/issues) and reaches `main`
+through a pull request, whoever makes it:
+
+```bash
+gh issue create                                  # 1. the issue: what is wrong, what is proposed
+git switch -c fix/a-link                         # 2. a branch from an up-to-date main: <type>/<what>
+git commit -m "🐛 fix(links): repair a link"     # 3. small commits, one topic each
+git push -u origin fix/a-link                    # 4. the branch on GitHub
+gh pr create                                     # 5. the pull request, from its template: CI starts
+gh pr merge --merge --delete-branch              # 6. once CI is green: merge, delete the branch
+git switch main && git pull                      # 7. main, with the merge
+```
+
+- **New issue** on GitHub (`gh issue create --web`) offers a form for each kind of change: the content of
+  a CV, the tooling and the repository. The same page links the private report of a security problem, and
+  LinkedIn for a role or a question
+- An issue says what is wrong (**Problem**), what should change (**Proposal**) and what can be checked
+  once it is done (**Done when**), one box per item; the boxes are ticked when the pull request is merged
+- Without write access, fork the repository first (`gh repo fork --clone`) and stop at step 5: the owner
+  merges. A pull request that changes the content of the CV is out of scope: open an issue instead
+- The pull request names the issue it closes (`Closes #123`) and fills in its
+  [template](.github/PULL_REQUEST_TEMPLATE.md): **What changes**, **Checks**, **What no check covers**,
+  **Documentation**
+- Run `make check` before the push. The pull request adds a line to [CHANGELOG.md](CHANGELOG.md), under
+  `## [Unreleased]`
+- CI builds both CVs for every pull request: the PDFs and their previews are artifacts of the run, to read
+  before the merge
+- [`CODEOWNERS`](.github/CODEOWNERS) asks the owner to review every pull request
+
+---
+
 ## 🤖 Automation
 
 The checks of the repository run in three places, each one a safety net for the one before:
@@ -513,7 +558,7 @@ A commit subject is one emoji for the type of the change, then the type with its
 | `readme`, `contributing`, `changelog` | the Markdown files |
 | `make`, `hooks`, `deps` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock` |
 | `git`, `editorconfig` | `.gitignore` and `.gitattributes`; `.editorconfig` |
-| `latex`, `links`, `dependabot`, `rulesets` | the workflows, `dependabot.yml` and the rulesets |
+| `latex`, `links`, `dependabot`, `rulesets`, `github` | the workflows, `dependabot.yml`, the rulesets; the issue forms, the template of a pull request and `CODEOWNERS` |
 
 - One topic per commit: several small commits rather than one large one. A change of the CV text, then its own `👷 build(cv)` commit for the rebuilt PDFs and previews
 - The same change in the English and the French CV goes in one commit

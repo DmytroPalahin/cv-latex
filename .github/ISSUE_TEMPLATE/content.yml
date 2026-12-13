@@ -1,0 +1,36 @@
+name: 📝 Content of the CV
+description: An error, an outdated fact, a broken link or a translation to improve in a CV or a README.
+body:
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      description: The CV or the README the problem is in.
+      multiple: true
+      options:
+        - English
+        - Français
+    validations:
+      required: true
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - The PDF of the CV
+        - The README
+        - A release
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What the CV says today, and what is wrong with it. Quote the line or give the link.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What it should say. Leave it empty to report the problem only.

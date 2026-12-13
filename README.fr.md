@@ -148,6 +148,7 @@ Le CV est écrit en LaTeX (pdfLaTeX) et vérifié par GitHub Actions : il tient 
 - [Structure du projet](README.md#-project-structure)
 - [Compiler en local](README.md#%EF%B8%8F-build-locally)
 - [CI/CD](README.md#-cicd) : compilation, vérifications et releases
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) : comment le CV est construit et vérifié, et pourquoi
 - [CONTRIBUTING.md](CONTRIBUTING.md) : toutes les commandes pas à pas, uv, hooks pre-commit, règles de rédaction ATS, protection de `main`, dépendances, messages de commit, releases et dépannage
 - [CHANGELOG.md](CHANGELOG.md) : l'historique des versions
 
@@ -157,6 +158,7 @@ Le CV est écrit en LaTeX (pdfLaTeX) et vérifié par GitHub Actions : il tient 
 
 Le contenu du CV est personnel : les pull requests qui le modifient ne sont pas acceptées, mais une issue sur un bug ou une idée pour le modèle et ses outils est la bienvenue.
 Libre à vous de **forker** le dépôt pour adapter le modèle à votre propre CV : [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais) en est le manuel.
+Un problème de sécurité se signale en privé : [SECURITY.md](SECURITY.md). Chacun suit le [code de conduite](CODE_OF_CONDUCT.md) (en anglais).
 
 ## 📜 Licence
 
