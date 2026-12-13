@@ -1,0 +1,30 @@
+# markdownlint rules: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md
+config:
+  default: true
+  # A paragraph or an entry of the changelog is one line, and tables have long rows.
+  MD013: false
+  # The same subsection title may appear in different chapters.
+  MD024:
+    siblings_only: true
+  # GitHub keeps no style of a README: its centered header, its previews and its tables
+  # are HTML.
+  MD033:
+    allowed_elements:
+      [div, a, b, img, br, p, picture, source, sub, sup, kbd, details, summary, table, tr, th, td, code]
+  # A README starts with its languages and its preview, not with a heading.
+  MD041: false
+  # Tables are aligned for readability in the source, not by a formatter.
+  MD060: false
+
+# the files git tracks: the private folders of .gitignore stay out of the run
+gitignore: true
+
+globs:
+  - "**/*.md"
+
+ignores:
+  - ".venv/**"
+  - ".venv.nosync/**"
+  - ".pytest_cache/**"
+  - "dist/**"
+  - "node_modules/**"
