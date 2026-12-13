@@ -1,30 +1,56 @@
-# Checks that git runs before each commit, on the files of the commit. `make hooks` installs
-# them once per clone; CI runs them on every file of the repository.
+# Checks that git runs before each commit, on the files of the commit, and on the message
+# of the commit. `make setup` installs them once per clone; `make lint` and CI run them on
+# every file of the repository.
 #
-# A hook that repairs a file (Ruff, end of file, trailing spaces) stops the commit: look at
-# the change, `git add` it and commit again. `git commit --no-verify` skips the hooks.
-# No hook modifies a .tex source: the CVs change by hand only.
+# A hook that repairs a file (Ruff, end of file, trailing spaces, line endings) stops the
+# commit: look at the change, `git add` it and commit again. `git commit --no-verify` skips
+# the hooks. No hook modifies a .tex source: the CVs change by hand only.
 
 minimum_pre_commit_version: "4.7.0"
+
+# `pre-commit install` sets up both: the checks of the files and the check of the message
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
 
 repos:
   # General checks of the pre-commit project. Dependabot updates `rev`.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-yaml                     # workflows, dependabot.yml, this file
-      - id: check-toml                     # pyproject.toml
+      - id: check-yaml                     # workflows, issue forms, dependabot.yml, this file
+      - id: check-toml                     # pyproject.toml, .lychee.toml
       - id: check-json                     # the rulesets of .github/rulesets/
       - id: check-merge-conflict           # <<<<<<< left in a file
       - id: check-case-conflict            # cv.pdf and CV.pdf: one file on macOS
       - id: check-added-large-files
-        args: [--maxkb=3072]               # the README previews weigh about 2.3 MB
+        # the README previews weigh about 2.3 MB; --enforce-all: every file, not only those a
+        # commit adds, or the hook would read nothing in CI, where nothing is staged
+        args: [--maxkb=3072, --enforce-all]
       - id: detect-private-key
       - id: end-of-file-fixer
         exclude: \.tex$
+      - id: mixed-line-ending
+        exclude: \.tex$
+        args: [--fix=lf]                   # every text file has LF endings (.gitattributes)
       - id: trailing-whitespace
         exclude: \.tex$
         args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
+
+  # The Markdown rules of .markdownlint-cli2.yaml, on the READMEs and the documents of the
+  # repository. pre-commit installs it with Node, and downloads Node when the machine has
+  # none; Dependabot updates `rev`.
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.2
+    hooks:
+      - id: markdownlint-cli2
+
+  # The workflows and dependabot.yml against the schemas of GitHub: a misspelled or
+  # misplaced key, which check-yaml accepts. Dependabot updates `rev`.
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.40.0
+    hooks:
+      - id: check-github-workflows
+      - id: check-dependabot
 
   # actionlint: the syntax and the expressions of the workflows, and the shell of their `run`
   # steps. pre-commit builds it with Go, and downloads Go when the machine has none;
@@ -37,8 +63,8 @@ repos:
         name: actionlint (syntax, expressions and shell of the workflows)
         entry: uv run --quiet actionlint
 
-  # Ruff, ty and pytest with the versions of uv.lock, as `make test` and CI run them; zizmor
-  # with the version of uv.lock too.
+  # Ruff, ty, pytest and zizmor with the versions of uv.lock, as `make`, the editor and CI
+  # run them.
   - repo: local
     hooks:
       - id: ruff-check
@@ -60,10 +86,10 @@ repos:
         files: ^(scripts/|tests/|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
       - id: pytest
-        name: pytest (unit tests, links of the Markdown files, rulesets, workflows)
+        name: pytest (scripts, changelog, commit messages, rulesets, workflows, Makefile, links)
         entry: uv run --quiet pytest -q
         language: unsupported
-        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
+        files: ^(scripts/|tests/|\.github/(rulesets|workflows)/|\.pre-commit-config\.yaml$|Makefile$|pyproject\.toml$|uv\.lock$|.*\.md$)
         pass_filenames: false
       - id: zizmor
         name: zizmor (security of the workflows, dependabot.yml and this file)
@@ -71,6 +97,21 @@ repos:
         language: unsupported
         files: ^(\.github/(workflows/|dependabot\.yml$)|\.pre-commit-config\.yaml$|pyproject\.toml$|uv\.lock$)
         pass_filenames: false
+
+  # The checks this repository wrote for itself (scripts/<name>.py).
+  - repo: local
+    hooks:
+      - id: changelog
+        name: CHANGELOG.md follows Keep a Changelog
+        entry: uv run --quiet python scripts/changelog.py check
+        language: unsupported
+        files: ^(CHANGELOG\.md|scripts/changelog\.py)$
+        pass_filenames: false
+      - id: commit-msg
+        name: commit message (Conventional Commits, with an optional emoji)
+        entry: uv run --quiet python scripts/commit_msg.py
+        language: unsupported
+        stages: [commit-msg]
 
   # The private files of .gitignore stay on this machine, even after `git add -f`.
   - repo: local
