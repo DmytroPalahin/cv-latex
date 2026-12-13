@@ -10,6 +10,9 @@ include_fragments = "anchor-only" # check #section anchors (lychee 0.24+ takes a
 exclude = [
   # LinkedIn refuses automated clients: its answer says nothing about the link.
   '^https://www\.linkedin\.com/',
+  # A heading that starts with an emoji such as ⚙️ keeps its variation selector (U+FE0F) in the anchor
+  # GitHub writes, and lychee drops it: tests/test_docs.py checks these anchors the way GitHub does.
+  '#%EF%B8%8F',
   # Badges and pages that block automated clients.
   '^https://img\.shields\.io/',
   # The form of a private report opens for a signed-in reader only.

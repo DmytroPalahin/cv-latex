@@ -354,7 +354,7 @@ The checks of the repository run in three places, each one a safety net for the 
 
 ## 🔒 Branch and tag rules
 
-Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-other-features-in-your-repository/managing-rulesets/about-rulesets) of GitHub protect the repository. The files of [`.github/rulesets/`](.github/rulesets) are the reference; GitHub holds a copy of each.
+Two [rulesets](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/about-rulesets) of GitHub protect the repository. The files of [`.github/rulesets/`](.github/rulesets) are the reference; GitHub holds a copy of each.
 
 | Ruleset | Applies to | What it enforces |
 | --- | --- | --- |
