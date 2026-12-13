@@ -17,7 +17,14 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
 
 ROOT: Path = Path(__file__).resolve().parent.parent
-DOCS: list[str] = ["README.md", "README.fr.md", "CONTRIBUTING.md", "CHANGELOG.md"]
+DOCS: list[str] = sorted(
+    doc.relative_to(ROOT).as_posix()
+    for doc in [
+        *ROOT.glob("*.md"),
+        *ROOT.glob("docs/**/*.md"),
+        *ROOT.glob(".github/*.md"),
+    ]
+)
 REPOSITORY: str = "/DmytroPalahin/cv-latex/"
 CODE_BLOCK: re.Pattern[str] = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 HEADING: re.Pattern[str] = re.compile(r"^#{1,6} +(.+?) *$", re.MULTILINE)
@@ -79,6 +86,12 @@ def target(link: str, source: Path) -> tuple[Path, str] | None:
         return None
     file: Path = source.parent / unquote(parts.path) if parts.path else source
     return file, unquote(parts.fragment)
+
+
+def test_the_documents_are_found() -> None:
+    assert {"README.md", "README.fr.md", "CONTRIBUTING.md", "CHANGELOG.md"} <= set(DOCS)
+    assert {"SECURITY.md", "CODE_OF_CONDUCT.md", "docs/ARCHITECTURE.md"} <= set(DOCS)
+    assert ".github/PULL_REQUEST_TEMPLATE.md" in DOCS
 
 
 def test_anchor_as_github_writes_it() -> None:
