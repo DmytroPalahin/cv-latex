@@ -159,6 +159,10 @@ The same design gives the social preview of the repository, the card shown when 
 ```text
 cv-latex/
 ├── .github/
+│   ├── ISSUE_TEMPLATE/                  # the forms of a new issue: content of a CV, tooling
+│   ├── PULL_REQUEST_TEMPLATE.md         # what a pull request says: changes, checks, what no check covers
+│   ├── CODEOWNERS                       # the owner reviews every pull request
+│   ├── actionlint.yaml                  # settings of actionlint, the hook that reads the workflows
 │   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages, hooks
 │   ├── rulesets/                        # rules of GitHub for main and the release tags
 │   └── workflows/

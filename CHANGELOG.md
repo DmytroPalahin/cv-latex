@@ -17,6 +17,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `tests/test_makefile.py`: every target has a line of help and is `.PHONY`, and a document or a workflow names only targets that exist
 - `release.yml`: a version tag calls `ci.yml` on the tagged commit, checks the tag with `make release-check`, reads the notes with `make notes`, attests the provenance of the PDFs and their previews, then publishes the release
 - `links.yml` also reads every link of the Markdown files with lychee (settings in `.lychee.toml`), on a pull request that changes one and every Monday; `.github/actionlint.yaml` for the call of `ci.yml`
+- Issue forms for the content of a CV and for the tooling, with the links of a private security report and of LinkedIn; a template of a pull request (What changes, Checks, What no check covers, Documentation) and `CODEOWNERS`
 
 ### Changed
 
