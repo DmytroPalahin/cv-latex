@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v3.4.0] - 2026-12-13
+
 ### Added
 
 - Reserve, both CVs: the link to my X profile, commented in the contact line of the header. Active, the line is 41 pt too long: it wraps, and the Interests section moves to a second page. It fits in photo mode, or on one line without the city. The six text extractors read it as `x.com/dmitry_plhn`, and the page answers `make links`
@@ -27,9 +31,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `pyproject.toml`: the README, the license, the author and the links of the repository
 - `.gitattributes`: the tests, the social preview and the LinkedIn banner are left out of the language bar of GitHub, and the development files (`.github/`, the hooks, the tests, the settings of markdownlint and lychee, the social preview) out of the source archives of a release
 - `make check` runs everything CI checks: the hooks, the commit messages, the tests, then the checks of the CVs, which are now `make build-check`
-- `pyproject.toml` holds the version of the last release (3.3.0): `make release-check` compares it with the tag
+- `pyproject.toml` holds the version of the release (3.4.0): `make release-check` compares it with the tag
 - `latex.yml` becomes `ci.yml`, the workflow of my newest projects: Lint (every hook, then the messages of the commits of the branch), Test (the tests and their coverage in the summary of the run), Build EN and Build FR, and CI, still the only required check; it runs on every push to `main`, and its token reads only. The release moves to `release.yml`
 - `tests/test_workflows.py` and `tests/test_rulesets.py` from DmytroPalahin: the permissions and time limits of every job, the release that waits for CI and is never cancelled, the tag rules that cover the tags of a release
+- GitHub settings, applied with `make github-settings`: the Wiki and Projects tabs, both empty, are off; the rulesets were sent again with `make rulesets`, unchanged
+- Dependencies, by Dependabot: `astral-sh/setup-uv` 10.4.2, pypdf 7.3.0, ty 1.2.0
+
+### Fixed
+
+- CONTRIBUTING: the link to the page of GitHub on rulesets, which moved
+- CONTRIBUTING: the steps of a release write a new `## [Unreleased]` above the version, as the check of the changelog requires
 
 ---
 
