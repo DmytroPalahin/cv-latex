@@ -15,6 +15,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `scripts/changelog.py` (`check`, and `notes vX.Y.Z` for a release) and `scripts/commit_msg.py` (one message, or a range of commits), with their tests
 - `make` targets of my newest projects: `setup`, `lint`, `commits`, `coverage`, `changelog`, `notes`, `release-check`, `update`, and `github-settings`, `rulesets`, `rulesets-check` for the settings kept on GitHub; `make help` lists every target with its line of help
 - `tests/test_makefile.py`: every target has a line of help and is `.PHONY`, and a document or a workflow names only targets that exist
+- `release.yml`: a version tag calls `ci.yml` on the tagged commit, checks the tag with `make release-check`, reads the notes with `make notes`, attests the provenance of the PDFs and their previews, then publishes the release
+- `links.yml` also reads every link of the Markdown files with lychee (settings in `.lychee.toml`), on a pull request that changes one and every Monday; `.github/actionlint.yaml` for the call of `ci.yml`
 
 ### Changed
 
@@ -23,6 +25,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - `.gitattributes`: the tests, the social preview and the LinkedIn banner are left out of the language bar of GitHub, and the development files (`.github/`, the hooks, the tests, the settings of markdownlint and lychee, the social preview) out of the source archives of a release
 - `make check` runs everything CI checks: the hooks, the commit messages, the tests, then the checks of the CVs, which are now `make build-check`
 - `pyproject.toml` holds the version of the last release (3.3.0): `make release-check` compares it with the tag
+- `latex.yml` becomes `ci.yml`, the workflow of my newest projects: Lint (every hook, then the messages of the commits of the branch), Test (the tests and their coverage in the summary of the run), Build EN and Build FR, and CI, still the only required check; it runs on every push to `main`, and its token reads only. The release moves to `release.yml`
+- `tests/test_workflows.py` and `tests/test_rulesets.py` from DmytroPalahin: the permissions and time limits of every job, the release that waits for CI and is never cancelled, the tag rules that cover the tags of a release
 
 ---
 
