@@ -2,7 +2,7 @@
 
 # 📄 Curriculum Vitae
 
-**Data Engineer · MLOps · AI Engineer**
+<b>Data Engineer · MLOps · AI Engineer</b>
 
 Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale Assurances · Paris, France
 
