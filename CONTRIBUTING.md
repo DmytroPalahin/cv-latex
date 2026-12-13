@@ -194,7 +194,7 @@ The scripts of `scripts/` form a [uv](https://docs.astral.sh/uv/) project. Four 
 | --- | --- | :---: |
 | `pyproject.toml` | the packages the scripts need, the `dev` tools (Ruff, ty, pytest, pre-commit, zizmor, shellcheck) and their settings | yes |
 | `uv.lock` | the exact version of every package, written by uv: never edited by hand | yes |
-| `.python-version` | the Python version of the environment (3.12) | yes |
+| `.python-version` | the Python version of the environment (3.13) | yes |
 | `.venv/` | the environment itself: Python and the installed packages | no |
 
 Every command runs from the repository root. `uv run` first brings `.venv` in line with `uv.lock` (it creates it the first time), then runs the command in it: there is no environment to activate.
@@ -229,12 +229,12 @@ These are run directly, when the case in the second column comes up. Those marke
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
-| `uv run python --version` | which Python the environment uses | `Python 3.12.x` |
+| `uv run python --version` | which Python the environment uses | `Python 3.13.x` |
 | `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v7.2.0`, `ruff v0.17.6 (group: dev)`... |
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package pypdf`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
 | `uv add <package>` | a script needs a new package (`uv add --dev <package>`: a development tool; `uv remove <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
-| `uv python pin 3.13` | another Python version | **writes** `.python-version` |
+| `uv python pin 3.14` | another Python version | **writes** `.python-version` |
 | `rm -rf .venv && uv sync` | the environment is broken (import errors that make no sense): see [Rebuilding the environment](#rebuilding-the-environment) | `.venv` is created again from `uv.lock` |
 
 #### Options of the scripts
