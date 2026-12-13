@@ -591,7 +591,7 @@ A commit subject is one emoji for the type of the change, then the type with its
 # 1. the CVs are built and pass every check
 make && make preview && make check && make links
 # 2. on a branch: in CHANGELOG.md, rename "## [Unreleased]" to "## [vX.Y.Z] - YYYY-MM-DD",
-#    and write X.Y.Z as the version of pyproject.toml (then uv lock)
+#    write a new "## [Unreleased]" above it, and X.Y.Z as the version of pyproject.toml (then uv lock)
 git switch -c release/vX.Y.Z
 make notes VERSION=vX.Y.Z              # the notes the release will get
 git add CHANGELOG.md pyproject.toml uv.lock
