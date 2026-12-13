@@ -1,0 +1,30 @@
+# Link checker configuration: https://lychee.cli.rs/config/
+cache = true
+max_cache_age = "1d"
+max_retries = 3
+retry_wait_time = 5
+timeout = 30
+accept = ["100..=103", "200..=299", "429"]
+include_fragments = "anchor-only" # check #section anchors (lychee 0.24+ takes a mode, not a boolean)
+
+exclude = [
+  # LinkedIn refuses automated clients: its answer says nothing about the link.
+  '^https://www\.linkedin\.com/',
+  # A heading that starts with an emoji such as ⚙️ keeps its variation selector (U+FE0F) in the anchor
+  # GitHub writes, and lychee drops it: tests/test_docs.py checks these anchors the way GitHub does.
+  '#%EF%B8%8F',
+  # Badges and pages that block automated clients.
+  '^https://img\.shields\.io/',
+  # The form of a private report opens for a signed-in reader only.
+  '^https://github\.com/DmytroPalahin/cv-latex/security/advisories/new',
+]
+
+# regular expressions; the private folders of .gitignore stay out of a local run
+exclude_path = [
+  '(^|/)\.venv(\.nosync)?/',
+  '(^|/)\.pytest_cache/',
+  '(^|/)dist/',
+  '(^|/)node_modules/',
+  '(^|/)(application|interview-prep|motivation-letter|prompt|recommendation-letter)/',
+  '(^|/)src/(old|other|en/other|fr/other)/',
+]

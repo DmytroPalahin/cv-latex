@@ -1,28 +1,27 @@
-name: Check links
+name: Links
 
-# Every web link of the published CVs is requested once a week, and whenever a PDF changes.
-# A link that no longer opens fails the run: GitHub then sends an email.
-# GitHub pauses a scheduled workflow after 60 days without activity in the repository.
-# This is a rule of GitHub, with no setting to switch it off: a commit (a merged pull
-# request of Dependabot is one) starts the 60 days again. Once paused, the workflow is
-# switched on again from the Actions tab, or with: gh workflow enable links.yml
+# Every link of the Markdown files, and every web link of the published CVs, is requested:
+# on a pull request that changes one of them, and once a week, because external pages move
+# and disappear. A link that no longer opens fails the run: GitHub then sends an email.
+# GitHub pauses a scheduled workflow after 60 days without activity in the repository, a
+# rule with no setting to switch it off: a commit starts the 60 days again. Once paused,
+# the workflow is switched on again from the Actions tab, or with:
+#   gh workflow enable links.yml
 
 on:
-  schedule:
-    - cron: "00 6 * * 1" # every Monday, 06:00 UTC
-  push:
-    branches: [main]
+  pull_request:
     paths:
+      - "**/*.md"
+      - ".lychee.toml"
       - "src/en/*.pdf"
       - "src/fr/*.pdf"
       - "scripts/check_links.py"
-      - "pyproject.toml"
-      - "uv.lock"
       - ".github/workflows/links.yml"
+  schedule:
+    - cron: "0 6 * * 1" # every Monday, 06:00 UTC
   workflow_dispatch: # manual run from the Actions tab
 
-permissions:
-  contents: read
+permissions: {} # each job asks for what it needs
 
 defaults:
   run:
@@ -36,11 +35,41 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  links:
+  lychee:
+    name: Links of the Markdown files
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      # a link that opened during an earlier run is not requested again for a day
+      # (max_cache_age of .lychee.toml)
+      - name: Restore the answers of earlier runs
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .lycheecache
+          key: lychee-${{ github.sha }}
+          restore-keys: lychee-
+
+      - name: Check the links of every Markdown file
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --config .lychee.toml --no-progress './**/*.md'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }} # links to github.com: a higher rate limit
+
+  pdf:
     name: "🔗 Links of the CVs"
     runs-on: ubuntu-latest
     timeout-minutes: 10
-
+    permissions:
+      contents: read
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -53,5 +82,6 @@ jobs:
       - name: Install uv (runs the Python scripts)
         uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
 
+      # the second half of `make links`, which runs lychee first
       - name: Check every web link of the published CVs
-        run: make links
+        run: uv run --quiet scripts/check_links.py src/en/cv-dmytro-palahin-en.pdf src/fr/cv-dmytro-palahin-fr.pdf

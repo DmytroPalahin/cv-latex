@@ -1,0 +1,103 @@
+name: Release
+
+# A tag vX.Y.Z publishes a release: the two CVs of the tagged commit and their previews,
+# with the section of CHANGELOG.md as notes. The checks of CI run on that commit first,
+# and nothing is published when one of them fails. A release tag is never moved or
+# deleted (.github/rulesets/release-tags.json): a release that failed is fixed by the
+# next version.
+
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+
+permissions: {} # each job asks for what it needs
+
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
+concurrency:
+  # not "release-…": ci.yml, called below, takes the group "Release-<ref>" (see its comment)
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false # a release that started is never interrupted
+
+jobs:
+  checks:
+    name: Checks
+    uses: $/.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  release:
+    name: Publish the release
+    needs: checks # no release when a check of CI failed
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # create the release and upload the PDFs and their previews
+      id-token: write # sign the provenance attestation
+      attestations: write # store the provenance attestation
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history: the tag must be on a commit of main
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      # scripts/changelog.py and the version check need the standard library only: the
+      # Python of the runner runs them, and nothing is installed in the only job that can
+      # write. A tag cannot be moved or deleted (ruleset "release tags"): one that names
+      # another version than pyproject.toml, has no notes or is not on main publishes
+      # nothing.
+      - name: The tag is the version of the project, has its notes and is on main
+        run: make release-check VERSION="$GITHUB_REF_NAME" PYTHON=python3
+
+      - name: The changes of the version, from CHANGELOG.md
+        run: make notes VERSION="$GITHUB_REF_NAME" PYTHON=python3 > "$RUNNER_TEMP/changes.md"
+
+      - name: Download the CVs built by the checks
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist/
+          merge-multiple: true
+
+      # A signed statement that these files were built by this workflow from this commit:
+      # `gh attestation verify <file> --repo DmytroPalahin/cv-latex` checks a downloaded one.
+      - name: Attest the provenance of the PDFs and their previews
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            dist/*.pdf
+            dist/*.png
+
+      - name: Release notes
+        run: |
+          {
+            echo "## 📄 Curriculum Vitae — \`$GITHUB_REF_NAME\`"
+            echo
+            cat "$RUNNER_TEMP/changes.md"
+            echo
+            echo "### 📥 Downloads"
+            echo
+            echo "| File | Language |"
+            echo "| --- | --- |"
+            echo "| \`cv-dmytro-palahin-en.pdf\` | 🇬🇧 English |"
+            echo "| \`cv-dmytro-palahin-fr.pdf\` | 🇫🇷 Français |"
+            echo
+            echo "Compiled from commit [\`${GITHUB_SHA::7}\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA)."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      # `gh`, the GitHub CLI of the runner, publishes the release. With files, gh creates a
+      # draft, uploads them, then publishes it: a failed upload leaves no release. It refuses
+      # a tag that already has a release.
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # --verify-tag: gh stops when the tag is not on GitHub, and never creates one
+          gh release create "$GITHUB_REF_NAME" dist/*.pdf dist/*.png \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "CV $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --verify-tag

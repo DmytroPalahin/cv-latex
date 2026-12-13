@@ -8,7 +8,7 @@ Ingénieur Sup Galilée (2026) · 3 ans d'alternance chez Société Générale A
 
 [🇬🇧 English](README.md) · **🇫🇷 Français**
 
-[![Build](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/cv-latex/latex.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/cv-latex/actions/workflows/latex.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/cv-latex/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/cv-latex/actions/workflows/ci.yml)
 [![Dernier CV](https://img.shields.io/github/v/release/DmytroPalahin/cv-latex?label=dernier%20CV&color=008080)](https://github.com/DmytroPalahin/cv-latex/releases/latest)
 [![Dernier commit](https://img.shields.io/github/last-commit/DmytroPalahin/cv-latex?label=dernier%20commit&color=008080)](https://github.com/DmytroPalahin/cv-latex/commits/main)
 [![Compilé avec LaTeX](https://img.shields.io/badge/compil%C3%A9%20avec-LaTeX-008080?logo=latex&logoColor=white)](https://www.latex-project.org/)
