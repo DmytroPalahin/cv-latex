@@ -1,7 +1,8 @@
 [project]
 name = "cv-latex"
-# the repository is versioned by its git tags (see CHANGELOG.md); nothing is built from this file
-version = "0.0.0"
+# the version of the last release: its tag is v<version>, and `make release-check`
+# compares the two before a release (see CONTRIBUTING.md); nothing is built from this file
+version = "3.3.0"
 description = "Checks and tools for the LaTeX CV: text extraction (ATS), links, job-offer matching"
 readme = "README.md"
 license = "MIT"
