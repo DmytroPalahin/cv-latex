@@ -124,8 +124,8 @@ The template is built so that applicant tracking systems read the CV the way a r
 | `make ats` | [`check_ats.py`](scripts/check_ats.py) | Reads each PDF with six text extractors, as an ATS does first, and compares the words with each other and with the `.tex` source; also checks the page count, the fonts and the metadata |
 | `make links` | [`check_links.py`](scripts/check_links.py) | Requests every web link of the PDFs: a page that no longer exists fails the check |
 | `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing |
-| `make test` | [`tests/`](tests) | Lint and formatting (Ruff), types (ty) and unit tests (pytest) of the scripts; every link of the Markdown files opens |
-| `make hooks` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the git hooks run before each commit: Ruff, ty and pytest, actionlint and zizmor on the workflows, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
+| `make test` | [`tests/`](tests) | Lint and formatting (Ruff), types (ty) and unit tests (pytest) of the scripts; every link between the Markdown files opens; the workflows, the rulesets, the hooks and the `Makefile` keep their promises |
+| `make setup` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the Python environment and the git hooks run before each commit and on its message: Ruff, ty and pytest, actionlint and zizmor on the workflows, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
 
 The scripts form a small [uv](https://docs.astral.sh/uv/) project: [`pyproject.toml`](pyproject.toml) lists the packages and holds the Ruff, ty and pytest settings, `uv.lock` pins every version, `.python-version` sets the Python version, and the first `uv run` creates the environment in `.venv`; the uv commands of the project are listed in [CONTRIBUTING.md](CONTRIBUTING.md#python-scripts-and-uv). `make match` works offline, on the text of the offer and the skills listed in [`skills.txt`](scripts/skills.txt); try it with `make match OFFER=scripts/example-offer.txt`.
 
@@ -159,6 +159,10 @@ The same design gives the social preview of the repository, the card shown when 
 ```text
 cv-latex/
 ├── .github/
+│   ├── ISSUE_TEMPLATE/                  # the forms of a new issue: content of a CV, tooling
+│   ├── PULL_REQUEST_TEMPLATE.md         # what a pull request says: changes, checks, what no check covers
+│   ├── CODEOWNERS                       # the owner reviews every pull request
+│   ├── actionlint.yaml                  # settings of actionlint, the hook that reads the workflows
 │   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages, hooks
 │   ├── rulesets/                        # rules of GitHub for main and the release tags
 │   └── workflows/
@@ -191,18 +195,22 @@ cv-latex/
 │   ├── cvtext.py                        # shared helpers: words, .tex source as plain text
 │   ├── skills.txt                       # skills recognised by match_offer.py
 │   └── example-offer.txt                # fictional offer to try make match
-├── tests/                               # unit tests of the scripts and of the Markdown links (pytest)
+├── tests/                               # unit tests of the scripts, the links, the workflows, the rulesets (pytest)
+├── docs/
+│   └── ARCHITECTURE.md                  # how the CV is built and checked, and why
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
 ├── .editorconfig                        # how the editor writes each file type: encoding, line endings, indentation
-├── .pre-commit-config.yaml              # git hooks run before each commit (make hooks)
+├── .pre-commit-config.yaml              # git hooks run before each commit and on its message (make setup)
 ├── .python-version                      # Python version of the scripts, read by uv
-├── CHANGELOG.md
-├── CONTRIBUTING.md
+├── CHANGELOG.md                         # what changed, by version (Keep a Changelog)
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md                      # the manual: every command, the rules, the settings of GitHub
 ├── LICENSE
 ├── Makefile                             # local shortcuts: build, try, check, ats, links, match...
 ├── pyproject.toml                       # Python project: packages, Ruff, ty and pytest settings
 ├── README.fr.md                         # this page in French
 ├── README.md
+├── SECURITY.md                          # how to report a vulnerability, how to verify a release
 └── uv.lock                              # pinned versions of the Python packages
 ```
 
@@ -280,7 +288,8 @@ git push origin vX.Y.Z
 ## 🤝 Contributing
 
 The content of the CV is personal, so pull requests that change it are out of scope; an issue about a bug or an idea for the template and its tools is welcome.
-Feel free to **fork** the repository and adapt the template for your own CV: [CONTRIBUTING.md](CONTRIBUTING.md) is its manual.
+Feel free to **fork** the repository and adapt the template for your own CV: [CONTRIBUTING.md](CONTRIBUTING.md) is its manual, and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) says how it is built and why.
+A security problem is reported privately: [SECURITY.md](SECURITY.md). Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## 📋 Changelog
 
