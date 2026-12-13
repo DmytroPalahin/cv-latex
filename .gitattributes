@@ -261,6 +261,9 @@ docs/**            linguist-documentation
 
 # helper scripts are not counted
 tools/**           linguist-detectable=false
+tests/**           linguist-detectable=false
+social-preview/**  linguist-detectable=false
+linkedin-banner/** linguist-detectable=false
 
 # uncomment to leave notebooks out of the language bar (otherwise a few
 # notebooks can turn the whole repository into Jupyter Notebook)
@@ -311,13 +314,14 @@ tools/**           linguist-detectable=false
 
 # leave development files out of `git archive` and out of the source archives
 # GitHub offers for download and on releases
-# /.github                  export-ignore
+/.github                  export-ignore
 # /.gitattributes           export-ignore
 # /.gitignore               export-ignore
-# /.pre-commit-config.yaml  export-ignore
-# /.markdownlint-cli2.yaml  export-ignore
-# /.lychee.toml             export-ignore
-# /tests                    export-ignore
+/.pre-commit-config.yaml  export-ignore
+/.markdownlint-cli2.yaml  export-ignore
+/.lychee.toml             export-ignore
+/tests                    export-ignore
+/social-preview           export-ignore
 
 # version from git tags inside source archives, for setuptools-scm and tools
 # built on it, such as hatch-vcs; needs a .git_archival.txt file (see the

@@ -3,6 +3,9 @@ name = "cv-latex"
 # the repository is versioned by its git tags (see CHANGELOG.md); nothing is built from this file
 version = "0.0.0"
 description = "Checks and tools for the LaTeX CV: text extraction (ATS), links, job-offer matching"
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Dmytro Palahin" }]
 # a lower bound only: the exact interpreter is pinned by .python-version;
 # ty reads its target version here, ruff's target-version below must match
 requires-python = ">=3.12"
@@ -28,6 +31,11 @@ dev = [
     "ty>=1.1",
     "zizmor>=1.33.1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/DmytroPalahin/cv-latex/releases/latest"
+Repository = "https://github.com/DmytroPalahin/cv-latex"
+Changelog = "https://github.com/DmytroPalahin/cv-latex/blob/main/CHANGELOG.md"
 
 [tool.uv]
 # scripts-only project: nothing to build or install, just sync dependencies
