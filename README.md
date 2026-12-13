@@ -8,7 +8,7 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
 
 **🇬🇧 English** · [🇫🇷 Français](README.fr.md)
 
-[![Build](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/cv-latex/latex.yml?branch=main&label=build&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/cv-latex/actions/workflows/latex.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/DmytroPalahin/cv-latex/ci.yml?branch=main&label=CI&logo=githubactions&logoColor=white)](https://github.com/DmytroPalahin/cv-latex/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/DmytroPalahin/cv-latex?label=latest%20CV&color=008080)](https://github.com/DmytroPalahin/cv-latex/releases/latest)
 [![Last commit](https://img.shields.io/github/last-commit/DmytroPalahin/cv-latex?color=008080)](https://github.com/DmytroPalahin/cv-latex/commits/main)
 [![Built with LaTeX](https://img.shields.io/badge/built%20with-LaTeX-008080?logo=latex&logoColor=white)](https://www.latex-project.org/)
@@ -162,8 +162,9 @@ cv-latex/
 │   ├── dependabot.yml                   # updates twice a month: GitHub Actions, Python packages, hooks
 │   ├── rulesets/                        # rules of GitHub for main and the release tags
 │   └── workflows/
-│       ├── latex.yml                    # CI/CD: build and check the PDFs, release on tag
-│       └── links.yml                    # weekly check of the links of the CVs
+│       ├── ci.yml                       # CI: hooks, commit messages, tests, build and check of the PDFs
+│       ├── release.yml                  # a version tag: the checks of CI, then the release
+│       └── links.yml                    # links of the Markdown files and of the CVs: pull requests, weekly
 ├── src/
 │   ├── en/
 │   │   ├── cv-dmytro-palahin-en.tex   # CV source (English)
@@ -244,12 +245,12 @@ latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-bui
 
 ## 🚀 CI/CD
 
-GitHub Actions ([`latex.yml`](.github/workflows/latex.yml)) compiles the English and French CVs in parallel on every pull request, and on `main` whenever their sources, the scripts or the workflow change; it publishes a release for every version tag, once every check passed. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). GitHub also refuses a push that carries a token and a run that calls an action by tag, and Dependabot opens a pull request as soon as a dependency has a known vulnerability: the [security settings](CONTRIBUTING.md#-security-settings). The workflow can also be started by hand from the **Actions** tab.
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the hooks, checks the commit messages, runs the tests and compiles the English and French CVs in parallel, on every pull request and on `main`; [`release.yml`](.github/workflows/release.yml) publishes a release for every version tag, once the same checks passed on the tagged commit. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). GitHub also refuses a push that carries a token and a run that calls an action by tag, and Dependabot opens a pull request as soon as a dependency has a known vulnerability: the [security settings](CONTRIBUTING.md#-security-settings). The workflow can also be started by hand from the **Actions** tab.
 
 ```text
-push / PR to main  ->  build EN + FR  ->  checks  ->  artifacts: PDF + PNG preview (30 days)
-git tag v*.*.*     ->  build EN + FR  ->  checks  ->  GitHub Release: PDFs + previews, notes from CHANGELOG.md
-every Monday       ->  links of the CVs (links.yml)
+push / PR to main  ->  lint + commits + tests + build EN + FR  ->  CI  ->  artifacts: PDF + PNG preview (30 days)
+git tag vX.Y.Z     ->  the same checks  ->  version and notes  ->  GitHub Release: attested PDFs + previews
+PR, every Monday   ->  links of the Markdown files (lychee) and of the CVs (links.yml)
 ```
 
 | Check | Tool | Result |
@@ -258,14 +259,16 @@ every Monday       ->  links of the CVs (links.yml)
 | Text is extractable: name, title, Python, SQL, GitHub link | `pdftotext` | ❌ fails the build |
 | The committed PDF matches its `.tex` source | `pdftotext` | ⚠️ warning |
 | Six text extractors read the same words, all of them words of the `.tex` source | [`check_ats.py`](scripts/check_ats.py) | ❌ fails the build |
-| Pre-commit hooks: YAML, TOML and JSON syntax, conflict markers, large files, private keys, private files, end of file and trailing spaces | [pre-commit](.pre-commit-config.yaml) | ❌ fails the build |
+| Pre-commit hooks: YAML, TOML and JSON syntax, conflict markers, large files, private keys, private files, end of file, line endings and trailing spaces, Markdown, the schemas of the workflows, the form of the changelog | [pre-commit](.pre-commit-config.yaml) | ❌ fails the build |
+| The messages of the commits of a pull request | [`commit_msg.py`](scripts/commit_msg.py) | ❌ fails the build |
 | Lint, formatting, types and unit tests of the scripts; links of the Markdown files; rulesets and workflows | Ruff, ty, pytest | ❌ fails the build |
 | The workflows themselves: syntax, expressions, shell of the steps; security rules, with `dependabot.yml` | [actionlint](https://github.com/rhysd/actionlint), [zizmor](https://docs.zizmor.sh/) | ❌ fails the build |
-| Every web link of the CVs opens ([`links.yml`](.github/workflows/links.yml): weekly, and when a PDF changes) | [`check_links.py`](scripts/check_links.py) | ❌ fails its own run |
+| Every link of the Markdown files opens ([`links.yml`](.github/workflows/links.yml): weekly, and on a pull request that changes one) | [lychee](https://lychee.cli.rs/) | ❌ fails its own run |
+| Every web link of the CVs opens ([`links.yml`](.github/workflows/links.yml): weekly, and on a pull request that changes a PDF) | [`check_links.py`](scripts/check_links.py) | ❌ fails its own run |
 
-`make check`, `make ats`, `make test` and `make links` run the same checks locally, before the commit; there, an out-of-date PDF is an error. After `make hooks`, git runs the hooks itself on the files of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.
+`make check` and `make links` run the same checks locally, before the push; there, an out-of-date PDF is an error. After `make setup`, git runs the hooks itself on the files and the message of each commit. CI installs the Python packages at the versions of `uv.lock`; [Dependabot](.github/dependabot.yml) opens a pull request twice a month (on the 1st and the 15th) when these packages, the GitHub Actions used here or the pre-commit hooks have new versions.
 
-Create a release: in [CHANGELOG.md](CHANGELOG.md), rename `## [Unreleased]` to `## [vX.Y.Z] - YYYY-MM-DD`, merge that change through a pull request, then tag `main` (every step: [CONTRIBUTING.md](CONTRIBUTING.md#-changelog-and-releases)):
+Create a release: in [CHANGELOG.md](CHANGELOG.md), rename `## [Unreleased]` to `## [vX.Y.Z] - YYYY-MM-DD` and write `X.Y.Z` in `pyproject.toml`, merge that change through a pull request, then tag `main` (every step: [CONTRIBUTING.md](CONTRIBUTING.md#-changelog-and-releases)):
 
 ```sh
 git tag vX.Y.Z

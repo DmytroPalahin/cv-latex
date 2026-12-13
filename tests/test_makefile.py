@@ -68,7 +68,7 @@ def test_no_target_is_taken_for_a_file() -> None:
 
 def test_the_callers_are_found() -> None:
     names: set[str] = {caller.relative_to(ROOT).as_posix() for caller in CALLERS}
-    assert {"CONTRIBUTING.md", "README.md", ".github/workflows/latex.yml"} <= names
+    assert {"CONTRIBUTING.md", "README.md", ".github/workflows/ci.yml"} <= names
 
 
 def test_a_call_is_read_where_a_command_is_written() -> None:
@@ -102,11 +102,22 @@ def test_a_named_target_exists(caller: Path) -> None:
 
 def test_ci_runs_the_commands_a_contributor_runs() -> None:
     """A check that CI writes out itself drifts from the one of the Makefile."""
-    workflow: str = (ROOT / ".github" / "workflows" / "latex.yml").read_text(
+    workflow: str = (ROOT / ".github" / "workflows" / "ci.yml").read_text(
         encoding="utf-8"
     )
     called: list[str] = [call["name"] for call in CALL.finditer(string=workflow)]
-    assert called == ["test"]
+    assert called == ["lint", "commits", "coverage", "ats"]
+
+
+def test_a_release_reads_its_notes_with_the_command_of_a_contributor() -> None:
+    """`make notes` before the tag shows what the workflow will publish."""
+    workflow: str = (ROOT / ".github" / "workflows" / "release.yml").read_text(
+        encoding="utf-8"
+    )
+    assert [call["name"] for call in CALL.finditer(string=workflow)] == [
+        "release-check",
+        "notes",
+    ]
 
 
 def test_check_runs_what_ci_runs() -> None:

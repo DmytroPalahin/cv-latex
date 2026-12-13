@@ -300,7 +300,7 @@ uv run pre-commit uninstall          # git no longer runs them
 - [actionlint](https://github.com/rhysd/actionlint) has a `rev` of its own: pre-commit builds it with Go at its first run, and downloads Go when the machine has none. [zizmor](https://docs.zizmor.sh/) and shellcheck are packages of `uv.lock`. actionlint starts through `uv run`, so the same shellcheck reads the `run` steps here and in CI
 - A finding of zizmor that is accepted keeps a comment on the line it points to, with the reason next to it: `# zizmor: ignore[<rule>]`. None is in place today
 - In CI, zizmor receives the token of the run and asks GitHub two more things: whether an action has a known vulnerability, and whether each commit hash belongs to the repository of its action. Here, without a token, it skips both
-- CI runs every hook on every file; Ruff, ty and pytest there run through `make test`, the step after
+- CI runs every hook but pytest on every file (`make lint`, the Lint job); the tests run in the Test job (`make coverage`)
 
 ### Editor settings
 
@@ -338,16 +338,16 @@ The checks of the repository run in three places, each one a safety net for the 
 | When | What runs | Configured in |
 | --- | --- | --- |
 | Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
-| On every pull request, and on a push to `main` that touches the CVs, the scripts or the tooling | **Build EN** and **Build FR**: one page, extractable text, six text extractors, committed PDF up to date; **Scripts**: the hooks on every file, then `make test`; **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`latex.yml`](.github/workflows/latex.yml) |
-| On a version tag (`v*.*.*`) | the same jobs and, once they all passed, **Release**: the PDFs, their previews and the notes of `CHANGELOG.md` | [`latex.yml`](.github/workflows/latex.yml) |
-| Every Monday, and when a PDF changes | every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
+| On every pull request, and on every push to `main` | **Lint**: every hook on every file (`make lint`), then the messages of the commits of the branch (`make commits`); **Test**: the unit tests and their coverage, in the summary of the run (`make coverage`); **Build EN** and **Build FR**: one page, extractable text, committed PDF up to date, six text extractors (`make ats`); **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`ci.yml`](.github/workflows/ci.yml) |
+| On a version tag (`vX.Y.Z`) | **Checks**: `ci.yml` on the tagged commit; once it passed, **Publish the release**: `make release-check`, the notes of `CHANGELOG.md` (`make notes`), an attestation of the provenance of the PDFs and their previews, then the release | [`release.yml`](.github/workflows/release.yml) |
+| On a pull request that changes a Markdown file or a PDF, and every Monday | every link of the Markdown files (lychee, settings in [`.lychee.toml`](.lychee.toml)), every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
 | On the 1st and the 15th of the month | Dependabot: pull requests for the GitHub Actions, the Python packages and the hooks | [`dependabot.yml`](.github/dependabot.yml) |
 
 - The local commands repeat CI: `make build-check` and `make ats` the build jobs, `make lint`, `make commits` and `make test` the other jobs (`make check` runs them all), `make links` the link check
 - Every action of the workflows is pinned to a commit hash, with its version in a comment (`uses: actions/checkout@<hash> # v7.0.1`): a tag can be moved to other code, a commit cannot. `make test` checks it, and GitHub refuses a run that calls an action by tag ([Security settings](#-security-settings)). `make test` also checks that CI looks for the same ATS keywords as `make check`
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
-- The workflows are checked like the code: actionlint and zizmor are two of the [hooks](#pre-commit-hooks). A mistake in the Release job, which only runs on a tag, shows before the tag
+- The workflows are checked like the code: actionlint and zizmor are two of the [hooks](#pre-commit-hooks). A mistake in `release.yml`, which only runs on a tag, shows before the tag; `tests/test_workflows.py` also reads what a release may do: wait for the checks of CI, check the tag, never be cancelled once started
 - Each workflow can also be started by hand from the **Actions** tab
 
 ---
@@ -374,7 +374,7 @@ git switch main && git pull            # 5. main, with the merge
 ```
 
 - `git push` to `main` is refused, for the owner too: a commit made on `main` by mistake moves to a branch with `git switch -c <branch>`
-- **CI** is the last job of [`latex.yml`](.github/workflows/latex.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request
+- **CI** is the last job of [`ci.yml`](.github/workflows/ci.yml): it passes when every other job of the run passed, and it is the only required check. The other jobs can be renamed or split freely; `make test` checks that the ruleset and the workflow still name the same job, and that the workflow runs on every pull request
 - **CI** must be reported by GitHub Actions (`integration_id` 15368, in the file, is its application): a status of the same name sent by another tool does not count
 - The branch of a pull request must hold the last commit of `main`: **CI** has then checked exactly what the merge gives. When `main` moved in the meantime (another pull request was merged), `gh pr update-branch` or the button **Update branch** merges `main` into the branch, and CI runs again (about two minutes)
 - No approving review is required: the repository has one maintainer, and GitHub does not let the author of a pull request approve it. The checks take the place of the review
@@ -435,7 +435,7 @@ Six settings of GitHub complete the rulesets. They are kept on GitHub only, not 
 | Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
 | Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the 1st or the 15th | **Advanced Security > Dependabot security updates** |
 | Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
-| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, in the Release job only | **Actions > General > Workflow permissions** |
+| Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, `id-token: write` and `attestations: write`, in the job that publishes a release only | **Actions > General > Workflow permissions** |
 | Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
 
 - All six are free for a public repository. The security updates need **Dependabot alerts**, on as well
@@ -563,8 +563,10 @@ git push origin vX.Y.Z
 # -> GitHub Actions builds the PDFs and publishes the release
 ```
 
-- The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag exactly (`## [v3.0.1] - 2026-12-02` for `v3.0.1`); without one, the release only links to the file
-- The Release job publishes with `gh release create`, the GitHub CLI of the runner: no third-party action runs in the only job that can write. It stops when the tag is not on GitHub or when a file is missing; it uploads the four files to a draft, then publishes it, so a failed upload leaves no release. A release that exists is not overwritten
+- The notes of the release are the section of `CHANGELOG.md` whose heading matches the tag exactly (`## [v3.0.1] - 2026-12-02` for `v3.0.1`), each entry on one line (`make notes VERSION=v3.0.1` prints them). Without that section, or when `pyproject.toml` holds another version, or when the tag is not on `main`, `make release-check` stops the run and nothing is published
+- The job that publishes runs no third-party action and installs nothing: beside the checkout, the download of the CVs built by the checks and the attestation of GitHub, it runs `make` with the Python of the runner and `gh release create`, the GitHub CLI.
+- Each PDF and preview of a release carries an attestation of its provenance: `gh attestation verify cv-dmytro-palahin-en.pdf --repo DmytroPalahin/cv-latex` checks that a downloaded file was built by `release.yml` from the tagged commit.
+- `gh release create` stops when the tag is not on GitHub or when a file is missing; it uploads the four files to a draft, then publishes it, so a failed upload leaves no release. A release that exists is not overwritten
 - The release holds `cv-dmytro-palahin-en.pdf`, `cv-dmytro-palahin-fr.pdf` and their previews, under the same names from one release to the next: the "Latest release" links of the README always point to the newest one
 - The download buttons of the README serve the PDFs from `main`: they are up to date as soon as a new PDF is merged, release or not
 - A release tag cannot be moved or deleted afterwards ([ruleset](#-branch-and-tag-rules)): check `git log -1` before `git tag`
@@ -612,7 +614,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | The link check no longer runs on Mondays | GitHub pauses a scheduled workflow after 60 days without activity in the repository: switch it on again in the **Actions** tab, or with `gh workflow enable links.yml` |
 | `git push` is refused: `GH013: Repository rule violations found for refs/heads/main` | `main` only changes through a pull request ([Branch and tag rules](#-branch-and-tag-rules)). `git switch -c <branch>` takes the commits along; push that branch and open the pull request |
 | `git push` is refused, and the message names a secret with its `commit` and its `path` | push protection found a token or a key in the commits ([Security settings](#-security-settings)); nothing reached GitHub. Remove it from the file, then `git commit --amend --all` when it is in the last commit, and push again |
-| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `latex.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
+| A pull request waits on `CI`: "Expected — Waiting for status to be reported" | no job named `CI` reported: `ci.yml` did not run on the pull request (a `paths` filter under `pull_request`), or the job was renamed. `uv run pytest -k rulesets` names the problem |
 | `make test` fails: `… is pinned to 'v8', not to a commit hash` | an action was added or updated by tag: write its commit hash and keep the version in a comment. `gh api repos/<owner>/<action>/commits/<tag> --jq .sha` gives the hash. On GitHub, a run with such an action is refused ([Security settings](#-security-settings)) |
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |

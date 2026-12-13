@@ -1,0 +1,215 @@
+name: CI
+
+# The checks of the repository: the hooks on every file, the commit messages, the tests,
+# and a build of both CVs, read as an ATS reads them. They run on every pull request and
+# on main, and on the tagged commit of a release, called by release.yml.
+
+on:
+  push:
+    branches: [main]
+  # every pull request, without path filters: the ruleset of main requires the CI job
+  # below, which must report on each one
+  pull_request:
+  workflow_dispatch: # manual run from the Actions tab
+  workflow_call: # release.yml: no release when a check fails
+
+permissions: {} # each job asks for what it needs
+
+defaults:
+  run:
+    shell: bash # bash -eo pipefail: a command that fails inside a pipe fails its step
+
+env:
+  UV_LOCKED: "1" # uv uses the versions of uv.lock and fails if it is out of date
+
+concurrency:
+  # called by release.yml, this group reads "Release-<ref>": the group of release.yml
+  # must not be the same name, in any case of letters, or GitHub cancels the run
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the whole history: the commits of the branch are read below
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+
+      - name: Install the Python environment
+        run: uv sync
+
+      - name: Restore the environments of the hooks
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/pre-commit
+          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
+
+      - name: Pre-commit hooks, on every file
+        env:
+          # with a token, zizmor also asks GitHub: a known vulnerability in an action, a
+          # commit hash that is not of the repository of the action
+          GH_TOKEN: ${{ github.token }}
+        run: make lint # every hook but pytest: the Test job runs it
+
+      # The commit-msg hook only runs on the machine that commits, and not at all for a
+      # commit made with --no-verify or in the web editor. On a pull request, HEAD is the
+      # merge GitHub prepares: the range holds the commits of the branch. On main it is empty.
+      - name: Commit messages of the branch
+        run: make commits
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          enable-cache: true
+
+      - name: Install the Python environment
+        run: uv sync
+
+      - name: Unit tests, with their coverage in the summary of the run
+        run: make coverage COVERAGE_ARGS="--cov-report=term --cov-report=markdown-append:$GITHUB_STEP_SUMMARY"
+
+  # Each CV is compiled by the TeX Live of the action, then checked as the build-check and
+  # ats targets of the Makefile check it on a machine with TeX Live.
+  build:
+    name: "Build ${{ matrix.label }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - lang: en
+            label: "🇬🇧 EN · Data Engineer"
+          - lang: fr
+            label: "🇫🇷 FR · Data Engineer"
+
+    env:
+      DIR: src/${{ matrix.lang }}
+      FILE: cv-dmytro-palahin-${{ matrix.lang }}
+      L: ${{ matrix.lang }} # the language make works on: make ats reads it
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false # the token of the run does not stay in .git/config
+
+      - name: Keep the committed PDF for comparison
+        run: cp "$DIR/$FILE.pdf" "$RUNNER_TEMP/committed.pdf" 2>/dev/null || true
+
+      - name: Compile LaTeX → PDF
+        uses: xu-cheng/latex-action@6549dc21effb2730855a1281407ecfcececc6c1b # 4.1.0
+        with:
+          root_file: ${{ env.FILE }}.tex
+          working_directory: ${{ env.DIR }}
+
+      - name: Install Poppler (pdfinfo, pdftotext, pdftoppm)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+
+      - name: Check the CV fits on one page
+        working-directory: ${{ env.DIR }}
+        run: |
+          pages=$(pdfinfo "$FILE.pdf" | awk '/^Pages:/ {print $2}')
+          echo "Pages: $pages"
+          if [ "$pages" -ne 1 ]; then
+            echo "::error file=$DIR/$FILE.tex::The CV must fit on one page (got $pages)"
+            exit 1
+          fi
+
+      - name: Check text extraction (ATS)
+        working-directory: ${{ env.DIR }}
+        run: |
+          pdftotext "$FILE.pdf" "$RUNNER_TEMP/cv.txt"
+          missing=0
+          for kw in "Dmytro Palahin" "Data Engineer" "Python" "SQL" "github.com/DmytroPalahin"; do
+            if grep -qF "$kw" "$RUNNER_TEMP/cv.txt"; then
+              echo "found: $kw"
+            else
+              echo "::error file=$DIR/$FILE.tex::'$kw' not found in the text extracted from the PDF"
+              missing=1
+            fi
+          done
+          exit $missing
+
+      - name: Check the committed PDF is up to date
+        working-directory: ${{ env.DIR }}
+        run: |
+          if [ ! -f "$RUNNER_TEMP/committed.pdf" ]; then
+            echo "::warning file=$DIR/$FILE.pdf::No committed PDF to compare with"
+            exit 0
+          fi
+          norm() { pdftotext "$1" - | tr -s '[:space:]' ' '; }
+          if [ "$(norm "$RUNNER_TEMP/committed.pdf")" = "$(norm "$FILE.pdf")" ]; then
+            echo "The committed PDF matches the .tex source"
+          else
+            echo "::warning file=$DIR/$FILE.pdf::The committed PDF does not match the .tex source: rebuild it locally and commit it"
+          fi
+
+      - name: Install uv (runs the Python scripts)
+        uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+
+      - name: Check the text with six PDF extractors (ATS)
+        run: make ats
+
+      - name: Render PNG preview
+        working-directory: ${{ env.DIR }}
+        run: pdftoppm -png -r 200 -singlefile "$FILE.pdf" "$FILE"
+
+      - name: Upload PDF and preview
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ env.FILE }}
+          path: |
+            ${{ env.DIR }}/${{ env.FILE }}.pdf
+            ${{ env.DIR }}/${{ env.FILE }}.png
+          retention-days: 30
+          if-no-files-found: error
+
+  # One result for the whole run: the only check required to merge into main. The jobs
+  # above can be renamed or split without touching the ruleset of main.
+  ci:
+    name: CI # named in .github/rulesets/main.json: both change together
+    needs: [lint, test, build]
+    if: always() # also when a job above failed or was cancelled
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job above passed
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            if [ "$result" != "success" ]; then
+              echo "::error::a job of this run did not pass: $result"
+              exit 1
+            fi
+          done

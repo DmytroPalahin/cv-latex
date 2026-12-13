@@ -9,7 +9,7 @@
 # the colon after the prefix.
 version: 2
 updates:
-  # the GitHub Actions used by the workflows
+  # the GitHub Actions used by the workflows, pinned by commit hash
   - package-ecosystem: github-actions
     directory: /
     schedule:
