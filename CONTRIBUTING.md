@@ -7,10 +7,22 @@ The template and the tools around it are open to everyone:
 - 🐛 a bug in a script, the `Makefile` or a workflow: open an [issue](https://github.com/DmytroPalahin/cv-latex/issues/new/choose), from its form
 - 💡 an idea for the template or the checks (ATS, links, job-offer matching): open an issue to discuss it
 - 📝 a typo or a broken link in the documentation
+- 🔐 a security problem: report it privately, as [SECURITY.md](SECURITY.md) says, never in a public issue
 
 To reuse the template for your own CV, **fork** the repository and adapt it under the [MIT License](LICENSE).
 
-The rest of this document is the manual of the repository. It doubles as my own checklist.
+Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md). The rest of this document is the manual of the repository, and doubles as my own checklist; [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) says how the CV is built and checked, and why.
+
+| To | Read |
+| --- | --- |
+| run the repository for the first time | [First run, step by step](#first-run-step-by-step) |
+| change a CV | [Try and check a change](#try-and-check-a-change), [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) |
+| work on the tooling | [Python scripts and uv](#python-scripts-and-uv), [Pre-commit hooks](#pre-commit-hooks), [Automation](#-automation), [Dependencies](#-dependencies) |
+| open an issue or a pull request | [Issues and pull requests](#-issues-and-pull-requests) |
+| write a commit | [Commit messages](#-commit-messages) |
+| make a release | [Changelog and releases](#-changelog-and-releases) |
+| understand a refusal of GitHub | [Branch and tag rules](#-branch-and-tag-rules), [Security settings](#-security-settings) |
+| get out of an error | [Troubleshooting](#-troubleshooting) |
 
 **Contents:** [Naming conventions](#-naming-conventions) · [Local development](#-local-development) · [Editing rules (ATS)](#%EF%B8%8F-editing-rules-ats) · [Issues and pull requests](#-issues-and-pull-requests) · [Automation](#-automation) · [Branch and tag rules](#-branch-and-tag-rules) · [Security settings](#-security-settings) · [Dependencies](#-dependencies) · [Commit messages](#-commit-messages) · [Changelog and releases](#-changelog-and-releases) · [Troubleshooting](#-troubleshooting)
 
