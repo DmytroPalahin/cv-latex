@@ -11,6 +11,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 - Reserve, both CVs: the link to my X profile, commented in the contact line of the header. Active, the line is 41 pt too long: it wraps, and the Interests section moves to a second page. It fits in photo mode, or on one line without the city. The six text extractors read it as `x.com/dmitry_plhn`, and the page answers `make links`
 - Reserve, both CVs: German at A2/B1, commented at the end of the language line of the header. Active, the line still fits (432 pt of the 549 available in the English CV, 420 pt in the French one), nothing moves on the page, and the six text extractors read it on the line of the languages
+- Pre-commit hooks of my newest projects: `mixed-line-ending`, markdownlint (rules in `.markdownlint-cli2.yaml`), the workflows and `dependabot.yml` against the schemas of GitHub, the form of `CHANGELOG.md` and the message of each commit; `make hooks` installs the hook of the message too
+- `scripts/changelog.py` (`check`, and `notes vX.Y.Z` for a release) and `scripts/commit_msg.py` (one message, or a range of commits), with their tests
 
 ### Changed
 

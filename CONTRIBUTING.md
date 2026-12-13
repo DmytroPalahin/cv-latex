@@ -258,26 +258,30 @@ uv run scripts/match_offer.py --help                                    # the op
 ### Pre-commit hooks
 
 ```sh
-make hooks                           # once per clone: install the hooks, then run them on every file
+make hooks                           # once per clone: install the hooks (files and commit message), then run them on every file
 uv run pre-commit run --all-files    # every hook on every file, as CI does
 git commit --no-verify               # one commit without the hooks
 uv run pre-commit uninstall          # git no longer runs them
 ```
 
-[`.pre-commit-config.yaml`](.pre-commit-config.yaml) lists what git runs before each commit, on the files of the commit:
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) lists what git runs before each commit, on the files of the commit, and on the message of the commit:
 
 | Hook | What it checks | Repairs the file |
 | --- | --- | :---: |
-| `check-yaml`, `check-toml`, `check-json` | the syntax of the workflows, `dependabot.yml`, `pyproject.toml` and the rulesets | no |
+| `check-yaml`, `check-toml`, `check-json` | the syntax of the workflows, the issue forms, `dependabot.yml`, `pyproject.toml`, `.lychee.toml` and the rulesets | no |
 | `check-merge-conflict`, `check-case-conflict` | a `<<<<<<<` left in a file; two names that differ only by case (one file on macOS) | no |
-| `check-added-large-files` | a new file over 3 MB (the README previews weigh about 2.3 MB) | no |
+| `check-added-large-files` | a file over 3 MB, every file and not only those the commit adds (the README previews weigh about 2.3 MB) | no |
 | `detect-private-key` | a private key (SSH, TLS) | no |
-| `end-of-file-fixer`, `trailing-whitespace` | one newline at the end of a file, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
+| `end-of-file-fixer`, `mixed-line-ending`, `trailing-whitespace` | one newline at the end of a file, `LF` line endings only, no space at the end of a line (in Markdown, two spaces are a line break and stay); never in a `.tex` | yes |
+| `markdownlint-cli2` | the Markdown files git tracks, against the rules of [`.markdownlint-cli2.yaml`](.markdownlint-cli2.yaml): headings, lists, code blocks, the HTML a README may use | no |
+| `check-github-workflows`, `check-dependabot` | the workflows and `dependabot.yml` against the schemas of GitHub: a misspelled or misplaced key, which `check-yaml` accepts | no |
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
-| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, `.pre-commit-config.yaml`, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
 | `actionlint` | the workflows, when the commit has one: their syntax, their expressions (`${{ … }}`), the names of the jobs they wait for, and the shell of their `run` steps, read by shellcheck | no |
 | `zizmor` | the security of the workflows, of `dependabot.yml` and of `.pre-commit-config.yaml`: an action called by tag, a token left in `.git/config`, permissions wider than needed, an expression injected into a script | no |
+| `changelog` | [`CHANGELOG.md`](CHANGELOG.md) follows Keep a Changelog: `## [Unreleased]` first, then `## [vX.Y.Z] - YYYY-MM-DD` from the newest to the oldest, each with entries under Added, Changed, Deprecated, Removed, Fixed or Security ([`scripts/changelog.py`](scripts/changelog.py)) | no |
+| `commit-msg` | the message of the commit, once it is written: `[emoji ]<type>[(scope)][!]: <subject>`, see [Commit messages](#-commit-messages) ([`scripts/commit_msg.py`](scripts/commit_msg.py)) | no |
 | `private-files` | the private files of `.gitignore` (the photo, `src/other/`, `application/`...), even after `git add -f` | no |
 
 - A hook that repairs a file stops the commit with `Failed` and `files were modified by this hook`: look at the change with `git diff`, `git add` the file and commit again
