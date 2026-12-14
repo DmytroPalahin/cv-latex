@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v3.4.1] - 2026-12-14
+
 ### Changed
 
 - Python 3.14 (`.python-version`): since October 2026, 3.13 gets security fixes only. 3.15 does not install yet, as `onnxruntime`, needed by PyMuPDF, has no wheel for it; `requires-python` stays `>=3.12`
