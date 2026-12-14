@@ -74,7 +74,7 @@ For a first contact with the repository: every command, in the order to run it, 
 | 5 | `make try` | test build in `/tmp/latex-build/try`: nothing in the repository changes | `ok: 1 page(s)`, then `text: same as …` or the lines that changed (`-` before, `+` after) |
 | 6 | `make` | builds both PDFs next to their sources | `ok: src/en/cv-dmytro-palahin-en.pdf, 1 page(s)`, and the same line for `fr` |
 | 7 | `make preview` | regenerates the two previews of the README | `resources/img/cv-dmytro-palahin-en.png`, and the same line for `fr` |
-| 8 | `make check` | the checks of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
+| 8 | `make build-check` | the checks of the Build job of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
 | 9 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
 | 10 | `make links` | requests every link of the Markdown files and every web link of the PDFs (needs the network and lychee) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
 | 11 | a branch, `git commit`, `git push`, a pull request ([the five commands](#-branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
@@ -85,9 +85,9 @@ Steps 6 to 10 in one line: `make && make preview && make build-check && make ats
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `10 files already formatted`, `All checks passed!` (ty), `32 passed` |
+| 12 | `make test` | lint, formatting, types and unit tests; nothing is modified | `All checks passed!` (Ruff), `… files already formatted`, `All checks passed!` (ty), `… passed` with no `failed` |
 | 13 | `uv run ruff check --fix scripts tests` | only if step 12 reports a lint problem: fixes what can be fixed safely | `Fixed 1 error`; what it cannot fix stays listed, to correct by hand |
-| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, 9 files left unchanged` |
+| 14 | `uv run ruff format scripts tests` | only if step 12 reports a file to reformat | `1 file reformatted, … files left unchanged` |
 | 15 | `make test && make ats` | once more before the commit: the scripts still pass, and still read the PDFs the same way | as in steps 12 and 9 |
 
 #### When needed
@@ -245,14 +245,14 @@ These are run directly, when the case in the second column comes up. Those marke
 | `uv run ruff check --fix scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
 | `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 9 files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
-| `uv run pytest` | the unit tests alone, with one line per test file | `32 passed` |
-| `uv run pytest --cov` | which lines of the scripts the tests run | `32 passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
-| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `9 passed, 23 deselected` |
+| `uv run pytest` | the unit tests alone, with one line per test file | `… passed` with no `failed` |
+| `uv run pytest --cov` | which lines of the scripts the tests run | `… passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
+| `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `… passed, … deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
 | `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
 | `uv run python --version` | which Python the environment uses | `Python 3.14.x` |
-| `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v7.2.0`, `ruff v0.17.6 (group: dev)`... |
+| `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v…`, `ruff v… (group: dev)`... |
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
 | `uv lock --upgrade` | newer versions of every package (`uv lock --upgrade-package pypdf`: of one) | **writes** `uv.lock`: one `Updated <package> v… -> v…` line per package |
 | `uv add <package>` | a script needs a new package (`uv add --dev <package>`: a development tool; `uv remove <package>`: the opposite) | **writes** `pyproject.toml` and `uv.lock` |
