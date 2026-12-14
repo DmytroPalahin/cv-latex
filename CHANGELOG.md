@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Fixed
+
+- CONTRIBUTING: the first run starts with `make setup`, the command to run once per clone, as in the README; `make hooks` follows it, to run every hook on every file, and its output lists the hook of the commit message too
+
 ---
 
 ## [v3.4.1] - 2026-12-14
