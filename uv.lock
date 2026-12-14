@@ -412,7 +412,7 @@ wheels = [
 
 [[package]]
 name = "cv-latex"
-version = "3.4.0"
+version = "3.4.1"
 source = { virtual = "." }
 dependencies = [
     { name = "pdfminer-six" },
