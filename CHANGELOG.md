@@ -11,6 +11,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 - Python 3.14 (`.python-version`): since October 2026, 3.13 gets security fixes only. 3.15 does not install yet, as `onnxruntime`, needed by PyMuPDF, has no wheel for it; `requires-python` stays `>=3.12`
 
+### Fixed
+
+- `make links` leaves out the private file of `academic-profil/`, as it leaves out the private folders: a local run no longer fails on links that CI never reads
+
 ---
 
 ## [v3.4.0] - 2026-12-13
