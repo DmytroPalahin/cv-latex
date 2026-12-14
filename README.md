@@ -193,6 +193,8 @@ cv-latex/
 │   ├── check_links.py                   # the links of the PDFs still open
 │   ├── match_offer.py                   # job offer against the CV and its Reserve
 │   ├── cvtext.py                        # shared helpers: words, .tex source as plain text
+│   ├── changelog.py                     # the form of CHANGELOG.md, the notes of a release
+│   ├── commit_msg.py                    # the form of a commit message, or of a range of them
 │   ├── skills.txt                       # skills recognised by match_offer.py
 │   └── example-offer.txt                # fictional offer to try make match
 ├── tests/                               # unit tests of the scripts, the links, the workflows, the rulesets (pytest)
@@ -200,6 +202,10 @@ cv-latex/
 │   └── ARCHITECTURE.md                  # how the CV is built and checked, and why
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
 ├── .editorconfig                        # how the editor writes each file type: encoding, line endings, indentation
+├── .gitattributes                       # line endings, the language bar of GitHub, the archives of a release
+├── .gitignore                           # what git leaves out, the private files among them
+├── .lychee.toml                         # settings of the link check of the Markdown files (lychee)
+├── .markdownlint-cli2.yaml              # rules of the Markdown lint hook
 ├── .pre-commit-config.yaml              # git hooks run before each commit and on its message (make setup)
 ├── .python-version                      # Python version of the scripts, read by uv
 ├── CHANGELOG.md                         # what changed, by version (Keep a Changelog)

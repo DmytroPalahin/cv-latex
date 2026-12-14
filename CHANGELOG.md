@@ -14,6 +14,8 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 ### Fixed
 
 - `make links` leaves out the private file of `academic-profil/`, as it leaves out the private folders: a local run no longer fails on links that CI never reads
+- CONTRIBUTING: step 8 of the commands is `make build-check`, and the examples of output no longer quote a count of tests or a version of a package, which each new test or update made wrong
+- README: the tree of the project lists `scripts/changelog.py`, `scripts/commit_msg.py` and the files of settings at the root
 
 ---
 
