@@ -10,7 +10,26 @@ config:
   # are HTML.
   MD033:
     allowed_elements:
-      [div, a, b, img, br, p, picture, source, sub, sup, kbd, details, summary, table, tr, th, td, code]
+      [
+        div,
+        a,
+        b,
+        img,
+        br,
+        p,
+        picture,
+        source,
+        sub,
+        sup,
+        kbd,
+        details,
+        summary,
+        table,
+        tr,
+        th,
+        td,
+        code,
+      ]
   # A README starts with its languages and its preview, not with a heading.
   MD041: false
   # Tables are aligned for readability in the source, not by a formatter.

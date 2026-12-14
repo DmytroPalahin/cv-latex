@@ -17,11 +17,11 @@ repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      - id: check-yaml                     # workflows, issue forms, dependabot.yml, this file
-      - id: check-toml                     # pyproject.toml, .lychee.toml
-      - id: check-json                     # the rulesets of .github/rulesets/
-      - id: check-merge-conflict           # <<<<<<< left in a file
-      - id: check-case-conflict            # cv.pdf and CV.pdf: one file on macOS
+      - id: check-yaml # workflows, issue forms, dependabot.yml, this file
+      - id: check-toml # pyproject.toml, .lychee.toml
+      - id: check-json # the rulesets of .github/rulesets/
+      - id: check-merge-conflict # <<<<<<< left in a file
+      - id: check-case-conflict # cv.pdf and CV.pdf: one file on macOS
       - id: check-added-large-files
         # the README previews weigh about 2.3 MB; --enforce-all: every file, not only those a
         # commit adds, or the hook would read nothing in CI, where nothing is staged
@@ -31,10 +31,10 @@ repos:
         exclude: \.tex$
       - id: mixed-line-ending
         exclude: \.tex$
-        args: [--fix=lf]                   # every text file has LF endings (.gitattributes)
+        args: [--fix=lf] # every text file has LF endings (.gitattributes)
       - id: trailing-whitespace
         exclude: \.tex$
-        args: [--markdown-linebreak-ext=md]  # two spaces at the end of a Markdown line: a line break
+        args: [--markdown-linebreak-ext=md] # two spaces at the end of a Markdown line: a line break
 
   # The Markdown rules of .markdownlint-cli2.yaml, on the READMEs and the documents of the
   # repository. pre-commit installs it with Node, and downloads Node when the machine has
