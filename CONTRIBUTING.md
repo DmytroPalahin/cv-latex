@@ -64,8 +64,8 @@ For a first contact with the repository: every command, in the order to run it, 
 | :---: | --- | --- | --- |
 | 1 | `brew install poppler uv` | installs the tools of the checks; TeX itself is in [Prerequisites](#prerequisites) | `pdfinfo -v` and `uv --version` then print a version |
 | 2 | `make help` | lists every command and option | the list; nothing is built |
-| 3 | `uv sync` | creates `.venv`: Python and the packages of `uv.lock`. Optional: the first `make ats` does the same | `Resolved … packages`, then the packages it installs |
-| 4 | `make hooks` | installs the git hooks: before each commit, git checks the files of the commit (see [Pre-commit hooks](#pre-commit-hooks)) | `pre-commit installed at .git/hooks/pre-commit`, then one `Passed` line per hook (`Skipped` when no file concerns it) |
+| 3 | `make setup` | creates `.venv` (Python and the packages of `uv.lock`), then installs the git hooks: before each commit, git checks the files and the message of the commit (see [Pre-commit hooks](#pre-commit-hooks)). It checks nothing yet | `Resolved … packages` and the packages it installs, then `pre-commit installed at .git/hooks/pre-commit` and the same line for `commit-msg` |
+| 4 | `make hooks` | runs every hook on every file, the tests among them, after installing the hooks again: what git runs before each commit, at once | the two `pre-commit installed at …` lines, then one `Passed` line per hook (`Skipped` when no file concerns it) |
 
 #### After every change of a `.tex`
 
@@ -77,7 +77,7 @@ For a first contact with the repository: every command, in the order to run it, 
 | 8 | `make build-check` | the checks of the Build job of CI on a fresh build: one page, text found, PDF up to date | `ok:` lines, then `All checks passed` |
 | 9 | `make ats` | six programs read the PDFs, as an ATS does, and their words are compared | `ok:` lines, then `All ATS checks passed`. A `warning:` line is not a failure |
 | 10 | `make links` | requests every link of the Markdown files and every web link of the PDFs (needs the network and lychee) | a last line such as `16 fine, 1 not verified, 0 failing`: what counts is `0 failing` |
-| 11 | a branch, `git commit`, `git push`, a pull request ([the five commands](#-branch-and-tag-rules)) | publishes the change: the hooks of step 4 check the files of the commit, CI repeats steps 8 and 9 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
+| 11 | a branch, `git commit`, `git push`, a pull request ([the five commands](#-branch-and-tag-rules)) | publishes the change: the hooks of step 3 check the files and the message of the commit, CI repeats steps 8 and 9 on the pull request | one `Passed` or `Skipped` line per hook, then a green **CI** check on the pull request: merge it |
 
 Steps 6 to 10 in one line: `make && make preview && make build-check && make ats && make links`.
 
@@ -215,7 +215,7 @@ Every command runs from the repository root. `uv run` first brings `.venv` in li
 
 #### `make` commands that run uv
 
-These commands of `make` are shortcuts for a uv command: day to day, `make` is enough. Only `make setup`, `make hooks`, `make lint` and `make update` may modify a file: when a hook repairs one.
+These commands of `make` are shortcuts for a uv command: day to day, `make` is enough. Only `make hooks` and `make lint` may modify a file, when a hook repairs one; `make update` writes `.pre-commit-config.yaml` and `uv.lock`.
 
 | `make` command | What it runs |
 | --- | --- |
@@ -250,7 +250,7 @@ These are run directly, when the case in the second column comes up. Those marke
 | `uv run pytest -k offer` | only the tests whose name contains `offer`, while working on one script | `… passed, … deselected` |
 | `uv run scripts/check_ats.py path/to/cv.pdf` | one script on one file | the report of that file |
 | `uv run pre-commit run --all-files` | every hook on every file, as CI does | one line per hook: `Passed`, `Failed` or `Skipped`; **writes** when a hook repairs a file |
-| `uv run pre-commit uninstall` | git should no longer run the hooks (`make hooks` installs them again) | `pre-commit uninstalled` |
+| `uv run pre-commit uninstall` | git should no longer run the hooks (`make setup` installs them again) | `pre-commit uninstalled` |
 | `uv run python --version` | which Python the environment uses | `Python 3.14.x` |
 | `uv tree --depth 1` | the packages of the project and their versions | a tree: `pypdf v…`, `ruff v… (group: dev)`... |
 | `uv lock --check` | does `uv.lock` still match `pyproject.toml`? | `Resolved … packages` and no error |
@@ -280,7 +280,8 @@ uv run scripts/match_offer.py --help                                    # the op
 ### Pre-commit hooks
 
 ```sh
-make hooks                           # once per clone: install the hooks (files and commit message), then run them on every file
+make setup                           # once per clone: the environment, then the hooks (files and commit message)
+make hooks                           # install the hooks again, then run them on every file
 uv run pre-commit run --all-files    # every hook on every file, as CI does
 git commit --no-verify               # one commit without the hooks
 uv run pre-commit uninstall          # git no longer runs them
@@ -382,7 +383,7 @@ The checks of the repository run in three places, each one a safety net for the 
 
 | When | What runs | Configured in |
 | --- | --- | --- |
-| Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make hooks` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
+| Before each commit, on the files of the commit | the [pre-commit hooks](#pre-commit-hooks), once `make setup` has installed them | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) |
 | On every pull request, and on every push to `main` | **Lint**: every hook on every file (`make lint`), then the messages of the commits of the branch (`make commits`); **Test**: the unit tests and their coverage, in the summary of the run (`make coverage`); **Build EN** and **Build FR**: one page, extractable text, committed PDF up to date, six text extractors (`make ats`); **CI**: one result for the whole run, [required to merge](#-branch-and-tag-rules) | [`ci.yml`](.github/workflows/ci.yml) |
 | On a version tag (`vX.Y.Z`) | **Checks**: `ci.yml` on the tagged commit; once it passed, **Publish the release**: `make release-check`, the notes of `CHANGELOG.md` (`make notes`), an attestation of the provenance of the PDFs and their previews, then the release | [`release.yml`](.github/workflows/release.yml) |
 | On a pull request that changes a Markdown file or a PDF, and every Monday | every link of the Markdown files (lychee, settings in [`.lychee.toml`](.lychee.toml)), every web link of the CVs | [`links.yml`](.github/workflows/links.yml) |
@@ -677,7 +678,7 @@ rm -rf .venv   # 1. delete the environment
 uv sync        # 2. create it again from uv.lock
 ```
 
-The hooks keep working: `make hooks` installed them for `.venv/bin/python`, which `uv sync` puts back. If the editor loses the interpreter, select `.venv/bin/python` again.
+The hooks keep working: `make setup` installed them for `.venv/bin/python`, which `uv sync` puts back. If the editor loses the interpreter, select `.venv/bin/python` again.
 
 In a folder synced by a cloud service (iCloud Drive, Dropbox, OneDrive), the thousands of files of `.venv` are synced too, and that can damage it. Keep the environment outside and leave a link named `.venv` in the repository; uv, the hooks and every `make` command follow the link:
 
