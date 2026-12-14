@@ -19,12 +19,13 @@ exclude = [
   '^https://github\.com/DmytroPalahin/cv-latex/security/advisories/new',
 ]
 
-# regular expressions; the private folders of .gitignore stay out of a local run
+# regular expressions; the private folders and files of .gitignore stay out of a local run
 exclude_path = [
   '(^|/)\.venv(\.nosync)?/',
   '(^|/)\.pytest_cache/',
   '(^|/)dist/',
   '(^|/)node_modules/',
   '(^|/)(application|interview-prep|motivation-letter|prompt|recommendation-letter)/',
+  '(^|/)academic-profil/profil-dmytro-palahin\.md$',
   '(^|/)src/(old|other|en/other|fr/other)/',
 ]
