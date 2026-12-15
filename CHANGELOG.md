@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Added
+
+- Reserve, both CVs: the high school (2016 - 2021) becomes an information-only block, like the SPD Ukraine one, with a note on why the CV does not show it and the details of that period: diploma, summer and winter schools, courses, and the projects of that time already in the Reserve. The PDFs do not change
+
 ### Fixed
 
 - CONTRIBUTING: the first run starts with `make setup`, the command to run once per clone, as in the README; `make hooks` follows it, to run every hook on every file, and its output lists the hook of the commit message too
