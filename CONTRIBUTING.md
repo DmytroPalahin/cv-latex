@@ -135,7 +135,7 @@ make links         # the links of the Markdown files (lychee) and of the PDFs st
 
 - `make try` prints the page count and the lines of text that change compared with the current PDF, so a line that wraps or a section pushed to a second page shows at once
 - `make build-check` is the gate before a commit of a CV: run `make` first, otherwise the PDF is reported as out of date. `make check` is the gate before a push: it runs `build-check` and `ats` after the hooks, the messages of the commits of the branch and the tests
-- `make ats` reads each PDF with Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF and PDFium. It fails when an extractor reads other words than the rest, when a word read from the PDF is not a word of the `.tex` source (glued, cut in two or hyphenated), when the sections are not in the order of the source, or when a font has no Unicode map. A keyword of `pdfkeywords` that is not in the text of the page gives a warning
+- `make ats` reads each PDF with Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF and PDFium. It fails when an extractor reads other words than the rest, when a word read from the PDF is not a word of the `.tex` source (glued, cut in two or hyphenated), when the sections are not in the order of the source, or when a font has no Unicode map. A keyword of `pdfkeywords` that is not in the text of the page, or a date that an extractor puts on a line of its own, gives a warning
 - `make links` fails on a page that does not exist (HTTP 404 or 410, unknown host). A site that refuses automated requests (LinkedIn, Udemy) gives a warning, not a failure: open that link by hand from time to time
 - `L=fr` limits a command to one language; `CVS=src/fr/other/<file>.tex` runs `build`, `try`, `build-check`, `ats`, `links`, `match` or `watch` on another `.tex`
 - `make watch` repeats the test build on every save (stop it with Ctrl-C)
@@ -637,7 +637,7 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | `error: 'uv' not found` (or `'pdfinfo'`) | a tool is missing: step 1 of the [first run](#first-run-step-by-step) |
 | `FAIL: HTTP 404: the page does not exist`, in `make links` | the link printed on that line is dead: correct the address in both `.tex`, then `make` |
 | `warning: HTTP 403: not verified` (or `999`), in `make links` | the site refuses automated requests (LinkedIn, Udemy): not a failure. Open the link by hand from time to time |
-| `warning:` lines in `make ats` | not a failure: a keyword of `pdfkeywords` that the page does not contain, for example |
+| `warning:` lines in `make ats` | not a failure: a keyword of `pdfkeywords` that the page does not contain, or a date that an extractor puts on a line of its own (use `\gapfill` before it) |
 
 ### Python, the hooks and the editor
 
