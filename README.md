@@ -4,7 +4,7 @@
 
 <b>Data Engineer · MLOps · AI Engineer</b>
 
-Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale Assurances · Paris, France
+Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale Insurance · Paris, France
 
 **🇬🇧 English** · [🇫🇷 Français](README.fr.md)
 
@@ -48,9 +48,9 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
 
 | | |
 | --- | --- |
-| 💼&nbsp;**Experience** | Data Engineer / MLOps (apprenticeship), Société Générale Assurances · 09/2023 – 08/2026 |
+| 💼&nbsp;**Experience** | Data Engineer / MLOps (apprenticeship), Société Générale Insurance · 09/2023 – 08/2026 |
 | 🎓&nbsp;**Education** | Diplôme d'ingénieur in Computer Science (Master's level), Sup Galilée · 2023 – 2026 |
-| 🚀&nbsp;**Highlights** | SAS-to-Python migration with AI agents · 500+ GB of SAS data moved to AWS S3 · 3 VS Code extensions for 30+ Data Scientists |
+| 🚀&nbsp;**Highlights** | SAS-to-Python migration with AI agents · 500+ GB of SAS data moved to AWS S3 · 3 VS Code extensions for 30+ Data Scientists and Data Analysts |
 | 🌍&nbsp;**Languages** | English C1 · French C1 · Ukrainian (native) · Russian (bilingual) |
 
 ---
@@ -81,8 +81,8 @@ Sup Galilée engineer (2026) · 3-year apprenticeship at Société Générale As
 
 | Area | Technologies |
 | --- | --- |
-| 🏢&nbsp;**In production** <br><sub>Société Générale Assurances</sub> | Python · Polars · DuckDB · Pandas · NumPy · pytest · boto3 · fsspec · s3fs · AWS S3 · SAS · SQL · PostgreSQL · Apache Superset · Scikit-Learn · GitHub Copilot · Prompt Engineering · TypeScript (VS Code extensions) · JupyterHub · code-server · Ruff · BasedPyright · Linux · Bash · Git / GitLab |
-| 🔧&nbsp;**Data Engineering** | Python · SQL · Spark / PySpark · Airflow · Kedro · MLflow · dbt · Kafka · Jenkins · ETL / ELT · Data Pipelines & Ingestion · Data Migration · Data Modeling · Data Warehousing · SAS · FastAPI · REST APIs |
+| 🏢&nbsp;**In production** <br><sub>Société Générale Insurance</sub> | Python · Polars · DuckDB · Pandas · NumPy · pytest · boto3 · fsspec · s3fs · AWS S3 · SAS · SQL · PostgreSQL · Apache Superset · Scikit-Learn · GitHub Copilot · Prompt Engineering · TypeScript (VS Code extensions) · JupyterHub · code-server · Ruff · BasedPyright · Linux · Bash · Git / GitLab |
+| 🔧&nbsp;**Data Engineering** | Python · SQL · Spark / PySpark · Airflow · Kedro · MLflow · dbt · Kafka · Jenkins · ETL / ELT · Data Pipelines & Ingestion · Data Migration · Data Modeling · Data Warehouse · SAS · FastAPI · REST APIs |
 | 🤖&nbsp;**AI & ML** | LLMs · RAG · Generative AI · AI Agents · LangChain · LangGraph · MCP · OpenAI API · Prompt Engineering · LLM-as-a-Judge · LLM Security (Prompt Injection, Jailbreaks) · GitHub Copilot · Claude Code · Cursor · NLP · Deep Learning · Scikit-Learn · XGBoost · LightGBM · TensorFlow / Keras · PyTorch · Feature Engineering · Model Evaluation |
 | ☁️&nbsp;**Cloud & Data** | AWS S3 · Azure · Azure OpenAI · BigQuery · PostgreSQL · MySQL · Oracle · Polars · DuckDB · Linux · NoSQL |
 | 📊&nbsp;**Data Quality & Analytics** | Pandas · NumPy · Data Quality · Validation · Monitoring · Reporting · A/B Testing · Apache Superset · Tableau |
@@ -113,7 +113,7 @@ The template is built so that applicant tracking systems read the CV the way a r
 - **PDF metadata** (title, subject, keywords, language) set through `hyperref`
 - LinkedIn and GitHub links shown in plain text
 
-`make ats` repeats the check on every push with six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium): they must read the same words, every word must exist in the `.tex` source (no word glued to its neighbour, cut in two or hyphenated) and the sections must come in the order of the source.
+On every pull request and on `main`, `make ats` repeats the check with six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium): they must read the same words, every word must exist in the `.tex` source (no word glued to its neighbour, cut in two or hyphenated) and the sections must come in the order of the source.
 
 **[docs/ATS.md](docs/ATS.md)** explains how an ATS reads, stores and sorts a CV, what the sources really say about automatic rejections, and what to do for each application.
 
@@ -262,7 +262,7 @@ latexmk -pdf -cd -jobname=CV_Dmytro_Palahin_Data_Engineer -auxdir=/tmp/latex-bui
 
 ## 🚀 CI/CD
 
-GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the hooks, checks the commit messages, runs the tests and compiles the English and French CVs in parallel, on every pull request and on `main`; [`release.yml`](.github/workflows/release.yml) publishes a release for every version tag, once the same checks passed on the tagged commit. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). GitHub also refuses a push that carries a token and a run that calls an action by tag, and Dependabot opens a pull request as soon as a dependency has a known vulnerability: the [security settings](CONTRIBUTING.md#-security-settings). The workflow can also be started by hand from the **Actions** tab.
+GitHub Actions ([`ci.yml`](.github/workflows/ci.yml)) runs the hooks, checks the commit messages, runs the tests and compiles the English and French CVs in parallel, on every pull request and on `main`; [`release.yml`](.github/workflows/release.yml) publishes a release for every version tag, once the same checks passed on the tagged commit. Each action it calls is pinned to a commit hash. `main` only changes through a pull request whose **CI** check passed, and a release tag is never moved: the [rulesets](CONTRIBUTING.md#-branch-and-tag-rules) are kept in [`.github/rulesets/`](.github/rulesets). GitHub also refuses a push that carries a token and a run that calls an action by tag, and Dependabot opens a pull request as soon as a dependency has a known vulnerability: the [security settings](CONTRIBUTING.md#-security-settings). The checks (`ci.yml`) can also be started by hand from the **Actions** tab.
 
 ```text
 push / PR to main  ->  lint + commits + tests + build EN + FR  ->  CI  ->  artifacts: PDF + PNG preview (30 days)

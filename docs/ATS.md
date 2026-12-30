@@ -133,7 +133,10 @@ words in it. So:
    The share of skills at the end is a guide, not a score to push to 100 %: it belongs to this script, not to an ATS.
 
 3. Set `\cvtitle`, `pdftitle` and `pdfsubject` to the title of the offer.
-4. Build and check: `make try`, then `make ats` (one page, text read by the six programs).
+4. Build and check, in this order (for a copy of the CV, add `CVS=<path of the copy>.tex` to each command):
+   - `make try`: a test build, with the number of pages and the lines that change;
+   - `make`: writes the PDF next to the source, the one `make ats` reads;
+   - `make ats`: one page, and its text read by the six programs.
 5. Name the file for a person: `CV_Dmytro_Palahin_Data_Engineer.pdf`.
 6. Fill in the form with care:
    - the questions on the work permit, the place, the start date and the years of experience can reject by

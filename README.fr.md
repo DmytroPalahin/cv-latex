@@ -50,7 +50,7 @@ Ingénieur Sup Galilée (2026) · 3 ans d'alternance chez Société Générale A
 | --- | --- |
 | 💼&nbsp;**Expérience** | Data Engineer / MLOps (alternance), Société Générale Assurances · 09/2023 – 08/2026 |
 | 🎓&nbsp;**Formation** | Diplôme d'ingénieur en informatique (grade de Master), Sup Galilée · 2023 – 2026 |
-| 🚀&nbsp;**Réalisations** | Migration SAS vers Python par agents IA · 500+ Go de données SAS migrées vers AWS S3 · 3 extensions VS Code pour 30+ Data Scientists |
+| 🚀&nbsp;**Réalisations** | Migration SAS vers Python par agents IA · 500+ Go de données SAS migrées vers AWS S3 · 3 extensions VS Code pour 30+ Data Scientists et Data Analysts |
 | 🌍&nbsp;**Langues** | Français C1 · Anglais C1 · Ukrainien (langue maternelle) · Russe (bilingue) |
 
 ---
@@ -82,7 +82,7 @@ Ingénieur Sup Galilée (2026) · 3 ans d'alternance chez Société Générale A
 | Domaine | Technologies |
 | --- | --- |
 | 🏢&nbsp;**En production** <br><sub>Société Générale Assurances</sub> | Python · Polars · DuckDB · Pandas · NumPy · pytest · boto3 · fsspec · s3fs · AWS S3 · SAS · SQL · PostgreSQL · Apache Superset · Scikit-Learn · GitHub Copilot · Prompt Engineering · TypeScript (extensions VS Code) · JupyterHub · code-server · Ruff · BasedPyright · Linux · Bash · Git / GitLab |
-| 🔧&nbsp;**Data Engineering** | Python · SQL · Spark / PySpark · Airflow · Kedro · MLflow · dbt · Kafka · Jenkins · ETL / ELT · Data Pipelines & Ingestion · Migration de données · Modélisation de données · Data Warehousing · SAS · FastAPI · API REST |
+| 🔧&nbsp;**Data Engineering** | Python · SQL · Spark / PySpark · Airflow · Kedro · MLflow · dbt · Kafka · Jenkins · ETL / ELT · Data Pipelines & Ingestion · Migration de données · Modélisation de données · Data Warehouse · SAS · FastAPI · API REST |
 | 🤖&nbsp;**IA & ML** | LLMs · RAG · IA générative · Agents IA · LangChain · LangGraph · MCP · OpenAI API · Prompt Engineering · LLM-as-a-Judge · Sécurité des LLM (Prompt Injection, Jailbreaks) · GitHub Copilot · Claude Code · Cursor · NLP · Deep Learning · Scikit-Learn · XGBoost · LightGBM · TensorFlow / Keras · PyTorch · Feature Engineering · Évaluation de modèles |
 | ☁️&nbsp;**Cloud & Data** | AWS S3 · Azure · Azure OpenAI · BigQuery · PostgreSQL · MySQL · Oracle · Polars · DuckDB · Linux · NoSQL |
 | 📊&nbsp;**Qualité des données & Analytics** | Pandas · NumPy · Qualité des données · Validation · Monitoring · Reporting · A/B Testing · Apache Superset · Tableau |
@@ -113,7 +113,7 @@ Le modèle est conçu pour que les logiciels de recrutement (ATS) lisent le CV c
 - **Métadonnées PDF** (titre, sujet, mots-clés, langue) définies avec `hyperref`
 - Liens LinkedIn et GitHub affichés en clair
 
-`make ats` refait la vérification à chaque push avec six extracteurs (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) : ils doivent lire les mêmes mots, chaque mot doit exister dans la source `.tex` (aucun mot collé à son voisin, coupé en deux ou avec un trait de césure) et les sections doivent apparaître dans l'ordre de la source.
+À chaque pull request et sur `main`, `make ats` refait la vérification avec six extracteurs (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) : ils doivent lire les mêmes mots, chaque mot doit exister dans la source `.tex` (aucun mot collé à son voisin, coupé en deux ou avec un trait de césure) et les sections doivent apparaître dans l'ordre de la source.
 
 Le guide [docs/ATS.md](docs/ATS.md) (en anglais) explique comment un ATS lit, range et trie un CV, ce que disent vraiment les sources sur les rejets automatiques, et quoi faire pour chaque candidature.
 
