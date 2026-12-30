@@ -151,7 +151,7 @@ pbpaste | make match OFFER=-            # the offer copied from the browser (mac
 make match OFFER=scripts/example-offer.txt
 ```
 
-The report sorts the skills of the offer in three groups: already on the page of the CV, waiting in the Reserve (commented lines of the `.tex`, with their line numbers: remove the `%` if the skill fits the offer and the CV stays on one page), and not in the CV at all.
+The report sorts the skills of the offer in three groups: already on the page of the CV, waiting in the Reserve (commented lines of the `.tex`, with their line numbers: remove the `%` if the skill fits the offer and the CV stays on one page), and not in the CV at all. Under the first group, it names the skills the page writes another way than the offer (`qualité des données`, `Data Quality`): a keyword search for one does not find the other.
 
 - Nothing leaves the machine: the script only reads the offer, the `.tex` source and `scripts/skills.txt`
 - Only the skills listed in `scripts/skills.txt` are recognised (one per line: `Name | other spelling | French wording`): add a line for a term the report misses

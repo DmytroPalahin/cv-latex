@@ -123,7 +123,7 @@ The template is built so that applicant tracking systems read the CV the way a r
 | --- | --- | --- |
 | `make ats` | [`check_ats.py`](scripts/check_ats.py) | Reads each PDF with six text extractors, as an ATS does first, and compares the words with each other and with the `.tex` source; also checks the page count, the fonts and the metadata |
 | `make links` | [`check_links.py`](scripts/check_links.py) | Requests every web link of the PDFs: a page that no longer exists fails the check |
-| `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing |
+| `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing, and skills the page writes another way than the offer |
 | `make test` | [`tests/`](tests) | Lint and formatting (Ruff), types (ty) and unit tests (pytest) of the scripts; every link between the Markdown files opens; the workflows, the rulesets, the hooks and the `Makefile` keep their promises |
 | `make setup` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the Python environment and the git hooks run before each commit and on its message: Ruff, ty and pytest, actionlint and zizmor on the workflows, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
 

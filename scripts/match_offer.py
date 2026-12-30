@@ -1,5 +1,7 @@
 """Compare a job offer with a CV: which skills of the offer are already on the page,
 which ones wait in the Reserve (commented lines of the .tex), which ones are missing.
+A skill the page writes another way than the offer (NLP, Natural Language Processing) is
+named too: the keyword search of a recruiter can miss it.
 
 From the repository root:
 
@@ -111,19 +113,26 @@ def read_skills(path: Path) -> dict[str, list[str]]:
     return skills
 
 
-def find_skills(text: str, skills: dict[str, list[str]]) -> dict[str, list[int]]:
-    """Positions of every skill in ``text``.
+def find_mentions(
+    text: str, skills: dict[str, list[str]]
+) -> dict[str, list[tuple[int, str]]]:
+    """Every mention of every skill in ``text``: its position, and how it is written.
 
     Longer spellings are searched first and each part of the text counts once, so that
     "tableau de bord" (a dashboard) is not also counted as the tool Tableau. The unit of
-    a French data size ("500 Go", "5 Mo") is never a skill.
+    a French data size ("500 Go", "5 Mo") is never a skill. The accents do not count, but
+    a mention keeps those of the text: its words can be copied into the CV.
     """
-    text = plain(text)
+    original: str = normalise(text)
+    letters: list[tuple[str, int]] = [
+        (letter, index) for index, char in enumerate(original) for letter in plain(char)
+    ]
+    text = "".join(letter for letter, _ in letters)
     taken: list[bool] = [False] * len(text)
     for match in DATA_SIZE.finditer(text):
         start, end = match.span(1)
         taken[start:end] = [True] * (end - start)
-    found: dict[str, list[int]] = {}
+    found: dict[str, list[tuple[int, str]]] = {}
     spellings: list[tuple[str, str]] = [
         (spelling, name) for name, group in skills.items() for spelling in group
     ]
@@ -132,8 +141,40 @@ def find_skills(text: str, skills: dict[str, list[str]]) -> dict[str, list[int]]
             start, end = match.span()
             if not any(taken[start:end]):
                 taken[start:end] = [True] * (end - start)
-                found.setdefault(name, []).append(start)
+                first, last = letters[start][1], letters[end - 1][1]
+                found.setdefault(name, []).append((first, original[first : last + 1]))
     return found
+
+
+def find_skills(text: str, skills: dict[str, list[str]]) -> dict[str, list[int]]:
+    """Positions of every skill in ``text``."""
+    return {
+        name: [position for position, _ in mentions]
+        for name, mentions in find_mentions(text, skills).items()
+    }
+
+
+def search_words(written: str) -> str:
+    """A spelling as a keyword search compares it: no case, accent or plural, single spaces."""
+    words: list[str] = re.split(r"[\s/-]+", plain(written).lower())
+    return " " + " ".join(word.removesuffix("s") for word in words) + " "
+
+
+def other_spelling(in_offer: list[str], on_page: list[str]) -> tuple[str, str] | None:
+    """How the offer and the page write a skill, when neither spelling holds the other.
+
+    "Spark" finds "Apache Spark" and "PySpark/Spark": nothing to report. "Natural Language
+    Processing" does not find "NLP": both spellings are returned, the most frequent first.
+    """
+    for wanted in in_offer:
+        for written in on_page:
+            one, two = search_words(wanted), search_words(written)
+            if one in two or two in one:
+                return None
+    return (
+        Counter(in_offer).most_common(1)[0][0],
+        Counter(on_page).most_common(1)[0][0],
+    )
 
 
 # ---------- The offer and the CV ----------
@@ -187,7 +228,7 @@ class Side:
         parts: list[str] = []
         position: int = 0
         for line in lines:
-            text: str = plain(line.text)
+            text: str = normalise(line.text)
             starts.append(position)
             numbers.append(line.number)
             parts.append(text)
@@ -203,6 +244,8 @@ class Match:
     name: str
     mentions: int  # times the skill appears in the offer
     lines: list[int]  # lines of the .tex where it is found
+    # how the offer and the page write it, when a search for one does not find the other
+    spelling: tuple[str, str] | None = None
 
 
 def compare(
@@ -212,18 +255,22 @@ def compare(
     lines: list[Line] = source_lines(tex, body_only=True)
     page = Side.of([line for line in lines if not line.comment])
     reserve = Side.of([line for line in lines if line.comment])
-    on_page: dict[str, list[int]] = find_skills(page.text, skills)
+    on_page: dict[str, list[tuple[int, str]]] = find_mentions(page.text, skills)
     in_reserve: dict[str, list[int]] = find_skills(reserve.text, skills)
 
     result: dict[str, list[Match]] = {"page": [], "reserve": [], "missing": []}
-    wanted: dict[str, list[int]] = find_skills(offer, skills)
+    wanted: dict[str, list[tuple[int, str]]] = find_mentions(offer, skills)
     for name in sorted(wanted, key=lambda name: (-len(wanted[name]), name.lower())):
         mentions: int = len(wanted[name])
         if name in on_page:
             numbers: list[int] = sorted(
-                {page.line_of(position) for position in on_page[name]}
+                {page.line_of(position) for position, _ in on_page[name]}
             )
-            result["page"].append(Match(name, mentions, numbers))
+            spelling: tuple[str, str] | None = other_spelling(
+                in_offer=[written for _, written in wanted[name]],
+                on_page=[written for _, written in on_page[name]],
+            )
+            result["page"].append(Match(name, mentions, numbers, spelling))
         elif name in in_reserve:
             numbers = sorted(
                 {reserve.line_of(position) for position in in_reserve[name]}
@@ -269,6 +316,16 @@ def report(offer_name: str, tex: Path, result: dict[str, list[Match]]) -> None:
     print(f"\n    In the CV ({len(page)})")
     if page:
         print(wrapped(names(page)))
+    respelled: list[tuple[str, str]] = [
+        match.spelling for match in page if match.spelling
+    ]
+    if respelled:
+        print(
+            f"\n    Of these, written another way than in the offer ({len(respelled)}):"
+            " use its words if they fit"
+        )
+        for in_offer, on_page in respelled:
+            print(f"        {in_offer:<34} the CV says {on_page}")
     print(
         f"\n    In the Reserve only ({len(reserve)}): commented lines to enable if they fit"
     )
