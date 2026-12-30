@@ -56,7 +56,7 @@
 ### Bilinear and Quadratic Forms
 
 - Bilinear forms
-- Bilinear forms symétriques
+- Symmetric bilinear forms
 - Matrix of a bilinear form
 - Quadratic forms
 - Reduction and classification of quadratic forms
@@ -102,7 +102,7 @@
 
 - Fourier coefficients
 - Decomposition of a periodic function
-- Series convergence de Fourier
+- Convergence of Fourier series
 
 ## 1.3 Real Analysis and Differential Calculus
 
@@ -111,7 +111,7 @@
 - Differentiability
 - Multivariable functions
 - Partial derivatives
-- Partial derivatives d'ordre supérieur
+- Higher-order partial derivatives
 - Gradient
 - Jacobian matrix
 - Chain rule
@@ -119,7 +119,7 @@
 - C1 and Cn classes
 - Taylor / local expansions
 - Taylor's theorem
-- Taylor's theorem-Young
+- Taylor-Young theorem
 - Local extrema
 - Critical points
 - First- and second-order conditions
@@ -246,7 +246,7 @@
 - Cloud Computing
 - Internet of Things (IoT)
 - Data Mining
-- Analyse de données
+- Data analysis
 - Artificial intelligence
 - Machine Learning
 - Deep Learning
@@ -340,16 +340,16 @@
 - Distributed storage
 - Internet of Things (IoT)
 
-## 3.6 Optimisation / Scientific computing
+## 3.6 Optimization / Scientific computing
 
 - CPLEX
 - MILP
 - Linear optimization
 - Combinatorial optimization
-- Méthodes numériques
+- Numerical methods
 - Scientific computing
-- Heuristiques
-- Métaheuristiques
+- Heuristics
+- Metaheuristics
 
 ## 3.7 Security
 
@@ -365,14 +365,14 @@
 ## 4. Areas of Expertise
 
 - Applied mathematics
-- Algèbre linéaire
+- Linear algebra
 - Multivariable analysis
 - Probability and statistics
-- Optimisation
+- Optimization
 - Scientific computing
 - Algorithms
 - Data structures
-- Complexité
+- Complexity
 - Graph theory
 - Programming
 - Data Science
