@@ -21,6 +21,18 @@ def test_detex_keeps_the_text_of_a_command() -> None:
     )
 
 
+def test_detex_keeps_an_elided_word_in_one_piece() -> None:
+    expected: str = "l'IA vocale, d'identifiants, l'IA"
+    assert (
+        squeeze(detex("l'\\B{IA vocale}, d'\\I{identifiants}, l\u2019\\B{IA}"))
+        == expected
+    )
+
+
+def test_detex_does_not_glue_words_without_a_space() -> None:
+    assert squeeze(detex(r"Python\B{SQL}")) == "Python SQL"
+
+
 def test_detex_drops_the_address_of_a_link() -> None:
     assert squeeze(detex(r"\href{https://example.com/page}{Example}")) == "Example"
     assert (

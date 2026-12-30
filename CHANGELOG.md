@@ -22,6 +22,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Fixed
 
+- `make ats`: a correct CV no longer fails when bold or italic text follows an apostrophe (`l'\B{IA}`): the page reads one word, and so does the check now. A missing space before `\B{...}` is still reported
 - Both CVs: the gap before the dates and places on the right is filled with real spaces (`\gapfill`), so pdfminer.six and PyMuPDF read each date on the line of its entry instead of on a line of its own; the page looks the same
 - CONTRIBUTING: the rule against hidden text says what really happens: the extracted text shows it to the recruiter, and some parsers say that they detect it
 - CONTRIBUTING: the first run starts with `make setup`, the command to run once per clone, as in the README; `make hooks` follows it, to run every hook on every file, and its output lists the hook of the commit message too
