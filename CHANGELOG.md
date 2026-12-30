@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Fixed
+
+- Both CVs: the two Huawei certificates carry the name of their issuer, Huawei ICT Academy, as on the documents they link to: they certify a course, not the Huawei Certification exam
+
 ---
 
 ## [v3.5.0] - 2026-12-30
