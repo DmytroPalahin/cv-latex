@@ -94,7 +94,7 @@ Steps 6 to 10 in one line: `make && make preview && make build-check && make ats
 
 | Command | What it does | What to expect |
 | --- | --- | --- |
-| `make match OFFER=scripts/example-offer.txt` | compares a job offer with the CV, here the example offer | three lists (`In the CV`, `In the Reserve only`, `Not in the CV`), then `24 of the 37 skills of the offer are on the page (65 %)` |
+| `make match OFFER=scripts/example-offer.txt` | compares a job offer with the CV, here the example offer | three lists (`In the CV`, `In the Reserve only`, `Not in the CV`), the skills written another way than in the offer, then `24 of the 38 skills of the offer are on the page (63 %)` |
 | `make banner` | builds the LinkedIn banner | the PNG and PDF files written in `linkedin-banner/` |
 | `make social` | builds the social preview of the repository | `social-preview/social-preview-dark.png`, and the same line for `light` |
 | `make watch` | repeats the test build on every save | it keeps running: stop it with Ctrl-C |

@@ -106,8 +106,9 @@ GCP | Google Cloud | Google Cloud Platform
 Terraform
 Ansible
 CloudFormation
-Infrastructure as Code | IaC
+Infrastructure as Code | IaC | infra as code
 Docker
+Containerization | containerized | conteneurisation | conteneurisé | conteneurisée
 Kubernetes | K8s
 Helm
 OpenShift
@@ -134,7 +135,9 @@ Agile | agilité | méthodes agiles | méthode agile
 Scrum
 Kanban
 DevOps
+Azure DevOps
 MLOps
+Industrialization | industrialisation | industrialize | industrialise | industrialiser
 DataOps
 FinOps
 LLMOps
@@ -188,7 +191,7 @@ Computer Vision | vision par ordinateur
 Scikit-Learn | sklearn
 TensorFlow
 Keras
-PyTorch
+PyTorch | Torch
 XGBoost
 LightGBM
 CatBoost
@@ -199,6 +202,7 @@ Vertex AI
 Azure Machine Learning | Azure ML
 Feature Engineering
 Feature Store
+Model Serving
 Model Evaluation | évaluation de modèles | évaluation des modèles
 Time Series | séries temporelles
 Hugging Face

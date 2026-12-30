@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 ### Added
 
 - `make match`: names the skills the page writes another way than the offer (`qualité des données`, `Data Quality`), since a keyword search for one does not find the other
+- `make match`: recognises containerization, industrialization, model serving and Azure DevOps, and the spellings `infra as code` and `Torch`, met in 20 real offers
 - `make ats`: warns when an extractor puts a date on a line of its own, away from the job, degree or project it dates
 - Reserve, both CVs: the academic results of the official transcripts, hidden by default, with a note on when and how to show them and the facts by year. Ready lines replace the Coursework line of the preparatory program with the rankings (1st of 41, then 1st of 35); ready lines for the engineering cycle (best grades by type of offer, or the 3-year average) go with a new short 2-line Coursework in the English CV, as in the French one. Each tested on one page. The text of the PDFs does not change
 - Reserve, both CVs: the high school (2016 - 2021) becomes an information-only block, like the SPD Ukraine one, with a note on why the CV does not show it and the details of that period: diploma, summer and winter schools, courses, and the projects of that time already in the Reserve. The PDFs do not change
