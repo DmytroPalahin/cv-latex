@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v3.5.0] - 2026-12-30
+
 ### Added
 
 - Reserve, both CVs: the skills and the project that adapted CVs often add. Three lines of keywords (Snowflake, Databricks, Microsoft Fabric, Dataiku and `GCP (BigQuery)` for the skills list only; the embeddings of PhishGuard; React, Next.js, Node.js and Tailwind CSS), and a ready block for Atlas, a two-person web project of 2024, tested on one page. `make match` now finds these skills in the Reserve. The text of the PDFs does not change
