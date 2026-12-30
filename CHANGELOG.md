@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Changed
+
+- Both CVs: three missions show their result, not only their volume: the times of the S3 benchmark (5 min 36 s with the best method, 20+ min with the slowest), the SAS inventory as the basis of the migration plan, and what the remaining time shown by the VS Code extension avoids. Still one page
+
 ### Fixed
 
 - Comments of both CVs: hidden text is described as in `docs/ATS.md` (the extracted text shows it to the recruiter, and some parsers say that they detect it), and the Reserve of the high school (2016 - 2021) no longer lists a course of 2022, which has its own block. The PDFs do not change
