@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Fixed
+
+- Comments of both CVs: hidden text is described as in `docs/ATS.md` (the extracted text shows it to the recruiter, and some parsers say that they detect it), and the Reserve of the high school (2016 - 2021) no longer lists a course of 2022, which has its own block. The PDFs do not change
+
 ---
 
 ## [v3.5.1] - 2026-12-30

@@ -68,7 +68,8 @@
 %% Adapt for each offer: pdftitle / pdfsubject = job title of the offer (like \cvtitle);
 %% pdfkeywords = 10 to 15 real keywords from the offer, already present in the CV text.
 %% No list of 50 words (stuffing visible to the recruiter in the properties) and never
-%% hidden text on the page (white, tiny, off-page, under an image): detected and rejected.
+%% hidden text on the page (white, tiny, off-page, under an image): the text an ATS extracts
+%% shows it to the recruiter, and some parsers say that they detect it (docs/ATS.md).
 %% Honest invisible levers already in place: file name (-jobname), pdftitle, pdflang
 %% (en-US), ToUnicode table (\pdfgentounicode), \pdfbookmark bookmarks. Option not enabled:
 %% XMP metadata (hyperxmp package); almost no gain for an ATS.
@@ -565,7 +566,7 @@
 %% ----- Reserve: academic results (official transcripts, 2021-2026) -----
 %% Hidden by default: few CVs show grades, and for a data role the experience counts more.
 %%   Enable when the offer asks for an excellent academic record, grades, a ranking, a GPA or an average
-%%   (graduate programmes, banks, quant, research, fintechs such as Revolut).
+%%   (graduate programmes, banks, quant, research, fintechs).
 %% How to present them, strongest first: the rankings of the preparatory program (1st of the class two years
 %%   in a row), then the best grades tied to the offer; the average of the engineering cycle only when the offer
 %%   or the form asks for an average or a GPA (the engineering cycle publishes no ranking).
@@ -633,7 +634,7 @@
 %%   Schools and courses: "Kontra Pi" summer school of mathematics (Kyiv, 2019), Kharkiv winter school of
 %%   mathematics (2019), "MBA" school of entrepreneurship and leadership (Kyiv, 2018), "PHOTON" summer school
 %%   of science with an English workshop (Cherkasy, 2018), robotics and programming on Arduino (ChDTU, Cherkasy,
-%%   2017); Machine Learning course at SPD Ukraine (see its Reserve, after the experience).
+%%   2017).
 
 %% ---------- Projects ---------------------------------------------------------
 \cvsection{AI \& ENGINEERING PROJECTS}

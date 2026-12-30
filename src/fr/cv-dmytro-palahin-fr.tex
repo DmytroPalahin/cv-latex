@@ -69,7 +69,8 @@
 %% A adapter a chaque offre : pdftitle / pdfsubject = intitule de l'offre (comme \cvtitle) ;
 %% pdfkeywords = 10 a 15 mots-cles reels de l'offre, deja presents dans le texte du CV.
 %% Pas de liste de 50 mots (bourrage visible par le recruteur dans les proprietes) et jamais de
-%% texte cache dans la page (blanc, minuscule, hors page, sous une image) : detecte et elimine.
+%% texte cache dans la page (blanc, minuscule, hors page, sous une image) : le texte extrait par un
+%% ATS le montre au recruteur, et certains parseurs disent le detecter (docs/ATS.md).
 %% Leviers invisibles honnetes deja en place : nom du fichier (-jobname), pdftitle, pdflang
 %% (fr-FR), table ToUnicode (\pdfgentounicode), signet \pdfbookmark. Option non activee :
 %% metadonnees XMP (paquet hyperxmp) ; gain quasi nul pour un ATS.
@@ -576,7 +577,7 @@
 %% ----- Reserve : résultats académiques (relevés de notes officiels, 2021-2026) -----
 %% Masqué par défaut : peu de CV montrent leurs notes, et l'expérience compte plus pour un poste data.
 %%   A activer si l'offre demande un excellent dossier, des notes, un classement, un GPA ou une moyenne
-%%   (graduate programmes, banques et CIB, quant, recherche, fintechs comme Revolut).
+%%   (graduate programmes, banques et CIB, quant, recherche, fintechs).
 %% Comment les présenter, le plus fort d'abord : le classement de la prépa (1er de la promo deux ans de suite),
 %%   puis les meilleures notes liées à l'offre ; la moyenne du cycle ingénieur seulement si l'offre ou le
 %%   formulaire demande une moyenne ou un GPA (le cycle ingénieur ne publie pas de classement).
@@ -644,7 +645,7 @@
 %%   Écoles et cours : école mathématique d'été « Kontra Pi » (Kyiv, 2019), école mathématique d'hiver de
 %%   Kharkiv (2019), école d'entrepreneuriat et de leadership « MBA » (Kyiv, 2018), école scientifique d'été
 %%   « PHOTON » avec atelier d'anglais (Tcherkassy, 2018), robotique et programmation sur Arduino (ChDTU,
-%%   Tcherkassy, 2017) ; cours de Machine Learning chez SPD Ukraine (cf. sa Reserve, après l'expérience).
+%%   Tcherkassy, 2017).
 
 %% ---------- Projets ----------------------------------------------------------
 \cvsection{PROJETS IA \& ENGINEERING}
