@@ -12,7 +12,8 @@
 %%
 %%  ATS compatibility (tested with 10 PDF text extractors):
 %%   - single column, no tables, no icons: text order = reading order;
-%%   - dates right-aligned with \hfill (no tabular);
+%%   - dates right-aligned with \gapfill (no tabular): real spaces fill the gap,
+%%     so a date stays on the line of its job;
 %%   - LinkedIn / GitHub links shown in plain text;
 %%   - ToUnicode table: accents and symbols extracted correctly;
 %%   - fi/fl ligatures and hyphenation disabled: no keyword is split;
@@ -98,6 +99,8 @@
 % Real space character (LY1 glyph no. 32); \realspace allows a line break
 \newcommand{\nbrealspace}{\char32\relax}
 \newcommand{\realspace}{\char32\penalty\z@}
+% \gapfill: like \hfill, but the gap is filled with real spaces (dates on the right)
+\newcommand{\gapfill}{\leaders\hbox{\char32}\hfill}
 % \B{...} bold, \I{...} italic: replace neighboring spaces with real spaces
 \newcommand{\cv@before}{\ifhmode\ifdim\lastskip=\fontdimen2\font\unskip\realspace\fi\fi}
 \def\cv@after{\futurelet\@let@token\cv@@after}
@@ -126,12 +129,12 @@
 
 % \cvevent{Title}{Dates}: title in bold on the left, dates in bold on the right
 \newcommand{\cvevent}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\bfseries #2}\par\nobreak
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\bfseries #2}\par\nobreak
 }
 
 % \cvplace{Company}{Location}: company in bold on the left, location in italics on the right
 \newcommand{\cvplace}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\itshape #2}\par\nobreak\vspace{2pt}%
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\itshape #2}\par\nobreak\vspace{2pt}%
 }
 
 % \cvsubevent{Location}: italic line under the title
@@ -145,7 +148,7 @@
 
 % \project{Title}{URL}{Technologies}{Year}{Description}
 \newcommand{\project}[5]{%
-  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\hfill\textbf{#4}\par{\small #5\par}}
+  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\gapfill\textbf{#4}\par{\small #5\par}}
 
 %% =============================================================================
 \begin{document}

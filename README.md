@@ -106,7 +106,7 @@ The download buttons always serve the latest PDF from `main`; each release keeps
 The template is built so that applicant tracking systems read the CV the way a recruiter does (checked with 10 PDF text extractors):
 
 - **Single column**, no tables, no icons: text order = reading order
-- Dates right-aligned with `\hfill` instead of `tabular`
+- Dates right-aligned without `tabular`; `\gapfill` fills the gap with **real space glyphs**, so a parser keeps the date on the line of its job
 - **ToUnicode map** (`\pdfgentounicode`): accents and symbols are extracted correctly
 - **No fi/fl ligatures, no hyphenation**: no keyword is ever split
 - `\B{...}` / `\I{...}` insert **real space glyphs** around bold and italic text, so parsers never glue words together

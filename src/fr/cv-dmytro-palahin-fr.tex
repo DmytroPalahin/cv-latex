@@ -12,7 +12,8 @@
 %%
 %%  Compatibilite ATS (testee avec 10 extracteurs PDF) :
 %%   - une seule colonne, aucun tableau, aucune icone : ordre du texte = ordre de lecture ;
-%%   - dates alignees a droite par \hfill (pas de tabular) ;
+%%   - dates alignees a droite par \gapfill (pas de tabular) : de vrais espaces
+%%     remplissent le blanc, la date reste sur la ligne de son poste ;
 %%   - liens LinkedIn / GitHub affiches en clair ;
 %%   - table ToUnicode : accents et symboles extraits correctement ;
 %%   - ligatures fi/fl et cesures desactivees : aucun mot-cle coupe ;
@@ -99,6 +100,8 @@
 % Vrai caractere espace (glyphe LY1 n°32) ; \realspace autorise une coupure de ligne
 \newcommand{\nbrealspace}{\char32\relax}
 \newcommand{\realspace}{\char32\penalty\z@}
+% \gapfill : comme \hfill, mais le blanc est rempli de vrais espaces (dates a droite)
+\newcommand{\gapfill}{\leaders\hbox{\char32}\hfill}
 % \B{...} gras, \I{...} italique : remplacent les espaces voisins par de vrais espaces
 \newcommand{\cv@before}{\ifhmode\ifdim\lastskip=\fontdimen2\font\unskip\realspace\fi\fi}
 \def\cv@after{\futurelet\@let@token\cv@@after}
@@ -127,12 +130,12 @@
 
 % \cvevent{Intitule}{Dates} : intitule en gras a gauche, dates en gras a droite
 \newcommand{\cvevent}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\bfseries #2}\par\nobreak
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\bfseries #2}\par\nobreak
 }
 
 % \cvplace{Entreprise}{Lieu} : entreprise en gras a gauche, lieu en italique a droite
 \newcommand{\cvplace}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\itshape #2}\par\nobreak\vspace{2pt}%
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\itshape #2}\par\nobreak\vspace{2pt}%
 }
 
 % \cvsubevent{Lieu} : ligne en italique sous l'intitule
@@ -146,7 +149,7 @@
 
 % \project{Titre}{URL}{Technologies}{Annee}{Description}
 \newcommand{\project}[5]{%
-  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\hfill\textbf{#4}\par{\small #5\par}}
+  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\gapfill\textbf{#4}\par{\small #5\par}}
 
 %% =============================================================================
 \begin{document}

@@ -14,6 +14,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Fixed
 
+- Both CVs: the gap before the dates and places on the right is filled with real spaces (`\gapfill`), so pdfminer.six and PyMuPDF read each date on the line of its entry instead of on a line of its own; the page looks the same
 - CONTRIBUTING: the first run starts with `make setup`, the command to run once per clone, as in the README; `make hooks` follows it, to run every hook on every file, and its output lists the hook of the commit message too
 
 ---

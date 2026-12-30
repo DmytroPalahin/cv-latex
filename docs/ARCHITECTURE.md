@@ -77,6 +77,7 @@ The template is written for text extraction, and `scripts/check_ats.py` checks t
 - one column, no table and no icon: the order of the text is the order of reading;
 - a ToUnicode map, no ligature and no hyphenation: no word is split or changed;
 - real spaces around bold and italic text (`\B{...}`, `\I{...}`): no word is glued to its neighbour;
+- real spaces in the gap before a date on the right (`\gapfill`): the date stays on the line of its job;
 - the title, author, subject, keywords and language in the metadata of the PDF.
 
 Six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) must read the same words;

@@ -338,6 +338,7 @@ uv run pre-commit uninstall          # git no longer runs them
 - In running text, use `\B{...}` and `\I{...}` instead of `\textbf` / `\textit`: they insert real spaces, so PDF parsers do not glue words together
 - Write `A{}WS`, `EL{}T`, `T{}raining`...: the empty group breaks kerning, otherwise some extractors read "A WS"
 - Use `\nbrealspace` for a space that must not break (`A{}WS\nbrealspace S3`)
+- Push a date or a place to the right with `\gapfill`, not `\hfill` (`\cvevent`, `\cvplace` and `\project` do it): it fills the gap with real spaces, otherwise some extractors put the date on a line of its own
 - Keep `pdftitle` / `pdfsubject` in line with `\cvtitle`; `pdfkeywords`: 10 to 15 real keywords already present in the text
 - Never hide text on the page (white, tiny, off-page): ATS detect it and reject the CV
 - ⚠️ Comments (`%`) do not appear in the PDF but **are readable on GitHub**: keep private notes out of the published `.tex`

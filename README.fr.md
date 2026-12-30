@@ -106,7 +106,7 @@ Les boutons de téléchargement servent toujours le dernier PDF de `main` ; chaq
 Le modèle est conçu pour que les logiciels de recrutement (ATS) lisent le CV comme un recruteur (vérifié avec 10 extracteurs de texte PDF) :
 
 - **Une seule colonne**, sans tableaux ni icônes : l'ordre du texte est l'ordre de lecture
-- Dates alignées à droite avec `\hfill` plutôt qu'avec `tabular`
+- Dates alignées à droite sans `tabular` ; `\gapfill` remplit le blanc avec de **vrais caractères espace**, et la date reste sur la ligne de son poste
 - **Table ToUnicode** (`\pdfgentounicode`) : les accents et les symboles sont extraits correctement
 - **Ni ligatures fi/fl, ni césure** : aucun mot-clé n'est jamais coupé
 - `\B{...}` / `\I{...}` insèrent de **vrais caractères d'espace** autour du gras et de l'italique, pour que les parseurs ne collent jamais deux mots
