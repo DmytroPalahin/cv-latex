@@ -16,6 +16,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - Reserve, both CVs: the academic results of the official transcripts, hidden by default, with a note on when and how to show them and the facts by year. Ready lines replace the Coursework line of the preparatory program with the rankings (1st of 41, then 1st of 35); ready lines for the engineering cycle (best grades by type of offer, or the 3-year average) go with a new short 2-line Coursework in the English CV, as in the French one. Each tested on one page. The text of the PDFs does not change
 - Reserve, both CVs: the high school (2016 - 2021) becomes an information-only block, like the SPD Ukraine one, with a note on why the CV does not show it and the details of that period: diploma, summer and winter schools, courses, and the projects of that time already in the Reserve. The PDFs do not change
 
+### Changed
+
+- Both CVs: the words of real offers for an exact keyword search: Machine Learning in full in the skills, GenAI (and IA générative in French), Data Warehouse instead of Data Warehousing, the level of the engineering degree (Bac+5) in the French CV; no line of a mission starts with the word Skills any more, which a parser can take for a section. Feature Engineering leaves the page and stays in the Reserve, whose LLM / GenAI variant follows the new wording
+
 ### Fixed
 
 - Both CVs: the gap before the dates and places on the right is filled with real spaces (`\gapfill`), so pdfminer.six and PyMuPDF read each date on the line of its entry instead of on a line of its own; the page looks the same
