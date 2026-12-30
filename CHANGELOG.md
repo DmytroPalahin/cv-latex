@@ -12,6 +12,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 - Both CVs: the two Huawei certificates carry the name of their issuer, Huawei ICT Academy, as on the documents they link to: they certify a course, not the Huawei Certification exam
 - `docs/ATS.md`: the steps for one offer build the PDF (`make`) before `make ats` reads it; without that step, `make ats` checked the former PDF
 - READMEs: the words of the CVs (30+ Data Scientists and Data Analysts, Data Warehouse, Société Générale Insurance in English), and when `make ats` runs in CI
+- CONTRIBUTING: matches the `Makefile`, the workflows and the hooks again: what `make clean` deletes, which workflows start by hand, their permissions, the seven security settings that `make github-settings` applies, lychee in the first run
 
 ---
 

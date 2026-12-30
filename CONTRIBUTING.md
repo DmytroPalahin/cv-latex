@@ -49,7 +49,7 @@ The README is written twice: `README.md` in English, the page GitHub shows first
 ### Prerequisites
 
 - **pdfLaTeX** with `latexmk`: [TeX Live](https://www.tug.org/texlive/) / [MacTeX](https://www.tug.org/mactex/) 2021 or newer, or [MiKTeX](https://miktex.org/)
-- Packages: `lmodern`, `microtype`, `enumitem`, `geometry`, `hyperref`, `bookmark`, `babel` (english, french); for the LinkedIn banner: `standalone`, `tikz`, `inter`, `etoolbox`
+- Packages: `lmodern`, `microtype`, `enumitem`, `geometry`, `hyperref`, `bookmark`, `ly1`, `babel` (english, french); for the LinkedIn banner: `standalone`, `tikz`, `inter`, `etoolbox`
 - Optional, for the `make` shortcuts: GNU Make (preinstalled on macOS) and [Poppler](https://poppler.freedesktop.org/) for `pdfinfo`, `pdftotext` and `pdftoppm` (`brew install poppler`)
 - Optional, for `make links`: [lychee](https://lychee.cli.rs/) (`brew install lychee`), which reads the links of the Markdown files
 - Optional, for the Python scripts (`make ats`, `links`, `match`, `test`): [uv](https://docs.astral.sh/uv/) (`brew install uv`). The first `uv run` creates the environment in `.venv`, with the Python version of `.python-version` (uv downloads it if it is missing) and the package versions of `uv.lock`: there is nothing to install by hand. The commands are listed under [Python scripts and uv](#python-scripts-and-uv)
@@ -62,7 +62,7 @@ For a first contact with the repository: every command, in the order to run it, 
 
 | Step | Command | What it does | What to expect |
 | :---: | --- | --- | --- |
-| 1 | `brew install poppler uv` | installs the tools of the checks; TeX itself is in [Prerequisites](#prerequisites) | `pdfinfo -v` and `uv --version` then print a version |
+| 1 | `brew install poppler uv lychee` | installs the tools of the checks; TeX itself is in [Prerequisites](#prerequisites) | `pdfinfo -v`, `uv --version` and `lychee --version` then print a version |
 | 2 | `make help` | lists every command and option | the list; nothing is built |
 | 3 | `make setup` | creates `.venv` (Python and the packages of `uv.lock`), then installs the git hooks: before each commit, git checks the files and the message of the commit (see [Pre-commit hooks](#pre-commit-hooks)). It checks nothing yet | `Resolved … packages` and the packages it installs, then `pre-commit installed at .git/hooks/pre-commit` and the same line for `commit-msg` |
 | 4 | `make hooks` | runs every hook on every file, the tests among them, after installing the hooks again: what git runs before each commit, at once | the two `pre-commit installed at …` lines, then one `Passed` line per hook (`Skipped` when no file concerns it) |
@@ -98,7 +98,7 @@ Steps 6 to 10 in one line: `make && make preview && make build-check && make ats
 | `make banner` | builds the LinkedIn banner | the PNG and PDF files written in `linkedin-banner/` |
 | `make social` | builds the social preview of the repository | `social-preview/social-preview-dark.png`, and the same line for `light` |
 | `make watch` | repeats the test build on every save | it keeps running: stop it with Ctrl-C |
-| `make clean` | deletes the build files in `/tmp/latex-build` | `rm -rf "/tmp/latex-build"` |
+| `make clean` | deletes the build files in `/tmp/latex-build` and the caches of the Python tools | `rm -rf "/tmp/latex-build" .pytest_cache .ruff_cache .coverage htmlcov` |
 
 A command that fails prints a line that starts with `FAIL:` or `error:`: [Troubleshooting](#-troubleshooting) gives the fix for each message.
 
@@ -139,7 +139,7 @@ make links         # the links of the Markdown files (lychee) and of the PDFs st
 - `make links` fails on a page that does not exist (HTTP 404 or 410, unknown host). A site that refuses automated requests (LinkedIn, Udemy) gives a warning, not a failure: open that link by hand from time to time
 - `L=fr` limits a command to one language; `CVS=src/fr/other/<file>.tex` runs `build`, `try`, `build-check`, `ats`, `links`, `match` or `watch` on another `.tex`
 - `make watch` repeats the test build on every save (stop it with Ctrl-C)
-- `make clean` deletes `/tmp/latex-build`: the auxiliary files of `latexmk` and the test builds. Nothing in the repository is removed
+- `make clean` deletes `/tmp/latex-build`: the auxiliary files of `latexmk` and the test builds. It also deletes the caches of the Python tools (`.pytest_cache`, `.ruff_cache`) and the coverage report (`.coverage`, `htmlcov`): git ignores them all, and no file it tracks is removed
 - Three more options work with these commands: `PAGES=2` for a CV of two pages (`make`, `try`, `build-check` and `ats` then expect two), `BUILD_DIR=/path` to keep the auxiliary files and the test builds somewhere else than `/tmp/latex-build` (an absolute path without spaces), `V=1` to show the output of `latexmk`
 - `make help` lists every command and option
 
@@ -243,7 +243,7 @@ These are run directly, when the case in the second column comes up. Those marke
 | --- | --- | --- |
 | `uv sync` | first use, or after a pull that changed `uv.lock`. Optional: `uv run` does the same | `Resolved … packages`, then the packages installed, or `Checked … packages` when nothing was missing |
 | `uv run ruff check --fix scripts tests` | `make test` reports a lint problem | **writes**: `Fixed 1 error`, or `All checks passed!` |
-| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, 9 files left unchanged` |
+| `uv run ruff format scripts tests` | `make test` reports a file to reformat | **writes**: `1 file reformatted, … files left unchanged` |
 | `uv run ty check` | the types alone | `All checks passed!` |
 | `uv run pytest` | the unit tests alone, with one line per test file | `… passed` with no `failed` |
 | `uv run pytest --cov` | which lines of the scripts the tests run | `… passed`, and a table: one line per script, with its `Cover` percentage and the `Missing` lines |
@@ -300,7 +300,7 @@ uv run pre-commit uninstall          # git no longer runs them
 | `check-github-workflows`, `check-dependabot` | the workflows and `dependabot.yml` against the schemas of GitHub: a misspelled or misplaced key, which `check-yaml` accepts | no |
 | `ruff-check`, `ruff-format` | lint and formatting of `scripts/` and `tests/`, with the Ruff of `uv.lock` | yes |
 | `ty` | the types of `scripts/` and `tests/`, when the commit has a script, a test, `pyproject.toml` or `uv.lock` | no |
-| `pytest` | the unit tests, when the commit has a script, a test, a workflow, a ruleset, `.pre-commit-config.yaml`, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
+| `pytest` | the unit tests, when the commit has a script, a test, a file of `src/`, a workflow, a ruleset, `.pre-commit-config.yaml`, the `Makefile`, `pyproject.toml`, `uv.lock` or a Markdown file | no |
 | `actionlint` | the workflows, when the commit has one: their syntax, their expressions (`${{ … }}`), the names of the jobs they wait for, and the shell of their `run` steps, read by shellcheck | no |
 | `zizmor` | the security of the workflows, of `dependabot.yml` and of `.pre-commit-config.yaml`: an action called by tag, a token left in `.git/config`, permissions wider than needed, an expression injected into a script | no |
 | `changelog` | [`CHANGELOG.md`](CHANGELOG.md) follows Keep a Changelog: `## [Unreleased]` first, then `## [vX.Y.Z] - YYYY-MM-DD` from the newest to the oldest, each with entries under Added, Changed, Deprecated, Removed, Fixed or Security ([`scripts/changelog.py`](scripts/changelog.py)) | no |
@@ -366,7 +366,8 @@ git switch main && git pull                      # 7. main, with the merge
   a CV, the tooling and the repository. The same page links the private report of a security problem, and
   LinkedIn for a role or a question
 - An issue says what is wrong (**Problem**), what should change (**Proposal**) and what can be checked
-  once it is done (**Done when**), one box per item; the boxes are ticked when the pull request is merged
+  once it is done (**Done when**), one box per item; the boxes are ticked when the pull request is merged.
+  The form for the content of a CV does not ask for **Done when**: the owner adds it
 - Without write access, fork the repository first (`gh repo fork --clone`) and stop at step 5: the owner
   merges. A pull request that changes the content of the CV is out of scope: open an issue instead
 - The pull request names the issue it closes (`Closes #123`) and fills in its
@@ -397,7 +398,7 @@ The checks of the repository run in three places, each one a safety net for the 
 - In CI, a committed PDF older than its `.tex` gives a warning; `make check` makes it an error, so that it is caught before the push
 - A run that fails sends an email; the **Actions** tab of GitHub shows the failing step and its output
 - The workflows are checked like the code: actionlint and zizmor are two of the [hooks](#pre-commit-hooks). A mistake in `release.yml`, which only runs on a tag, shows before the tag; `tests/test_workflows.py` also reads what a release may do: wait for the checks of CI, check the tag, never be cancelled once started
-- Each workflow can also be started by hand from the **Actions** tab
+- `ci.yml` and `links.yml` can also be started by hand from the **Actions** tab; `release.yml` only runs on a version tag
 
 ---
 
@@ -476,24 +477,25 @@ git log --format='%h %G? %s' -5                # 5. check: G is a valid signatur
 
 ## 🔐 Security settings
 
-Six settings of GitHub complete the rulesets. They are kept on GitHub only, not in a file: this table is their reference.
+Seven settings of GitHub complete the rulesets. GitHub keeps them, and `make github-settings` holds their values: this table says what each one does.
 
 | Setting | What it does | Where, in **Settings** |
 | --- | --- | --- |
 | Secret scanning | GitHub reads the repository, its history included, and opens an alert for each token or key it recognises | **Advanced Security > Secret Protection** |
 | Push protection | a `git push` that carries such a secret is refused; the message gives the commit, the file and the line | **Advanced Security > Secret Protection > Push protection** |
 | Dependabot security updates | a pull request as soon as a dependency has a known vulnerability, without waiting for the 1st or the 15th | **Advanced Security > Dependabot security updates** |
+| Private vulnerability reporting | the form [SECURITY.md](SECURITY.md) sends a reporter to: the report stays private until it is fixed | **Advanced Security > Private vulnerability reporting** |
 | Require actions to be pinned to a full-length commit SHA | GitHub refuses a run whose workflow calls an action by tag or by branch | **Actions > General > Actions permissions** |
 | Workflow permissions: Read repository contents and packages permissions | the token of a run can only read the repository, unless a job asks for more: `contents: write`, `id-token: write` and `attestations: write`, in the job that publishes a release only | **Actions > General > Workflow permissions** |
 | Allow GitHub Actions to create and approve pull requests: off | no workflow can open a pull request or approve one | **Actions > General > Workflow permissions** |
 
-- All six are free for a public repository. The security updates need **Dependabot alerts**, on as well
+- All seven are free for a public repository. The security updates need **Dependabot alerts**, on as well
 - The `detect-private-key` hook only knows private keys; secret scanning and push protection know the tokens of many services (GitHub, cloud providers, package registries)
 - A refused push never reached GitHub: remove the secret from the file, `git commit --amend --all` when it is in the last commit, then push again. A secret named by an alert is already public: revoke it at its service first, then remove it
 - The pull request of a security update is checked by CI and merged like the scheduled ones ([Dependencies](#-dependencies))
 - The rule on pinned actions repeats on GitHub what `make test` checks before the push ([Automation](#-automation))
 - Dependabot alerts do not cover an action pinned by commit hash: in CI, zizmor asks GitHub for the known vulnerabilities of the pinned actions ([Pre-commit hooks](#pre-commit-hooks))
-- Each workflow also declares its permissions itself (`permissions: contents: read`, at the top of the file): the setting of GitHub is the safety net for a workflow that would not
+- Each workflow also starts without any permission (`permissions: {}`, at the top of the file), and each job asks for what it needs: the setting of GitHub is the safety net for a workflow that would not
 - The repository stores no secret: the workflows only use the token of their run, which expires when the job ends
 - A pull request from a fork gets a read-only token, whatever its workflow asks for. The first pull request of a new contributor waits for an approval before its workflow runs: the default of GitHub (**Actions > General**)
 
@@ -505,6 +507,7 @@ gh api repos/DmytroPalahin/cv-latex/actions/permissions              # sha_pinni
 gh api repos/DmytroPalahin/cv-latex/actions/permissions/workflow     # the token of the workflows, pull requests by GitHub Actions
 gh api -X PUT repos/DmytroPalahin/cv-latex/vulnerability-alerts      # Dependabot alerts
 gh api -X PUT repos/DmytroPalahin/cv-latex/automated-security-fixes  # Dependabot security updates
+gh api -X PUT repos/DmytroPalahin/cv-latex/private-vulnerability-reporting  # the private form of SECURITY.md; without -X PUT, reads it
 gh api -X PATCH repos/DmytroPalahin/cv-latex -f "security_and_analysis[secret_scanning][status]=enabled" -f "security_and_analysis[secret_scanning_push_protection][status]=enabled"
 gh api -X PUT repos/DmytroPalahin/cv-latex/actions/permissions -F enabled=true -f allowed_actions=all -F sha_pinning_required=true
 gh api -X PUT repos/DmytroPalahin/cv-latex/actions/permissions/workflow -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
@@ -521,7 +524,7 @@ The repository depends on four kinds of things, each pinned and updated in its o
 | TeX | pdfLaTeX, `latexmk` and the packages of [Prerequisites](#prerequisites) | the TeX distribution of the machine; in CI, the TeX Live of [`latex-action`](https://github.com/xu-cheng/latex-action) | `sudo tlmgr update --self --all` (TeX Live, MacTeX) |
 | Tools | Poppler (`pdfinfo`, `pdftotext`, `pdftoppm`) and uv; in CI, also the GitHub CLI (`gh`), which publishes the release | Homebrew on the machine; in CI, `apt`, `setup-uv` and, for `gh`, the image of the runner | `brew upgrade poppler uv`; GitHub updates the image of the runner |
 | Python packages | the PDF extractors of the scripts, and the `dev` tools: Ruff, ty, pytest, pre-commit, zizmor, shellcheck | `pyproject.toml` (lowest versions) and `uv.lock` (exact versions) | `uv lock --upgrade`, or Dependabot |
-| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks, actionlint | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
+| GitHub Actions and hooks | the actions of the workflows, the general pre-commit hooks, markdownlint, the schemas of the workflows and of `dependabot.yml`, actionlint | the workflows (a commit hash, with the version in a comment), the `rev` of `.pre-commit-config.yaml` | Dependabot; `uv run pre-commit autoupdate` for the hooks |
 
 - Add or remove a Python package with `uv add <package>` or `uv remove <package>` (`--dev` for a development tool): uv writes `pyproject.toml` and `uv.lock`. Never edit `uv.lock` by hand
 - Commit `pyproject.toml`, `uv.lock` and `.python-version` together: a change of one without the others gives a different environment on another machine
@@ -562,7 +565,7 @@ A commit subject is one emoji for the type of the change, then the type with its
 | `readme`, `contributing`, `changelog` | the Markdown files |
 | `make`, `hooks`, `deps` | the `Makefile`, `.pre-commit-config.yaml`, `pyproject.toml` with `uv.lock` |
 | `git`, `editorconfig` | `.gitignore` and `.gitattributes`; `.editorconfig` |
-| `latex`, `links`, `dependabot`, `rulesets`, `github` | the workflows, `dependabot.yml`, the rulesets; the issue forms, the template of a pull request and `CODEOWNERS` |
+| `links`, `dependabot`, `rulesets`, `github` | `links.yml` (`ci.yml` and `release.yml` go without a scope: `👷 ci: …`), `dependabot.yml`, the rulesets; the issue forms, the template of a pull request and `CODEOWNERS` |
 
 - One topic per commit: several small commits rather than one large one. A change of the CV text, then its own `👷 build(cv)` commit for the rebuilt PDFs and previews
 - The same change in the English and the French CV goes in one commit
@@ -668,7 +671,6 @@ A check that fails prints a line that starts with `FAIL:` or `error:`, and `make
 | A pull request cannot be merged: "This branch is out-of-date with the base branch" | `main` received a commit after the branch was created: `gh pr update-branch` (or the button **Update branch**), then wait for `CI` again. With several pull requests of Dependabot open, merge one, update the next, and so on |
 | A pull request cannot be merged: "Commits must have verified signatures" | a commit of the branch is not signed, or GitHub does not know its key ([Signed commits](#signed-commits)): sign the commits again (`git rebase --exec 'git commit --amend --no-edit -S' main`, then `git push --force-with-lease`), or use "Squash and merge", which GitHub signs |
 | The **Release** job failed: the tag is on GitHub, without a release | the tag is not moved, and a fix of the workflow does not reach it: the run of a tag reads the workflow of its commit. After a network error, **Re-run failed jobs** is enough. Otherwise publish by hand, from the files of the run (kept 30 days): `gh run download <run-id> --dir dist`, write the notes in `notes.md`, then `gh release create vX.Y.Z dist/*/*.pdf dist/*/*.png --title "CV vX.Y.Z" --notes-file notes.md --verify-tag` |
-| A release only says "See CHANGELOG.md" | no section of `CHANGELOG.md` matches the tag: the heading must be `## [vX.Y.Z] - …` with the exact tag. Copy the section into the notes of the release on GitHub (**Edit release**) |
 | A download button of the README gives a 404 | the PDF was renamed or moved: update the links of both READMEs; `make test` checks them |
 | A shared link of the repository still shows the former preview | the site keeps its own copy for days: Telegram refreshes it through `@WebpageBot`, LinkedIn through its [Post Inspector](https://www.linkedin.com/post-inspector/) |
 
