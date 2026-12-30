@@ -106,7 +106,7 @@ The download buttons always serve the latest PDF from `main`; each release keeps
 The template is built so that applicant tracking systems read the CV the way a recruiter does (checked with 10 PDF text extractors):
 
 - **Single column**, no tables, no icons: text order = reading order
-- Dates right-aligned with `\hfill` instead of `tabular`
+- Dates right-aligned without `tabular`; `\gapfill` fills the gap with **real space glyphs**, so a parser keeps the date on the line of its job
 - **ToUnicode map** (`\pdfgentounicode`): accents and symbols are extracted correctly
 - **No fi/fl ligatures, no hyphenation**: no keyword is ever split
 - `\B{...}` / `\I{...}` insert **real space glyphs** around bold and italic text, so parsers never glue words together
@@ -114,6 +114,8 @@ The template is built so that applicant tracking systems read the CV the way a r
 - LinkedIn and GitHub links shown in plain text
 
 `make ats` repeats the check on every push with six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium): they must read the same words, every word must exist in the `.tex` source (no word glued to its neighbour, cut in two or hyphenated) and the sections must come in the order of the source.
+
+**[docs/ATS.md](docs/ATS.md)** explains how an ATS reads, stores and sorts a CV, what the sources really say about automatic rejections, and what to do for each application.
 
 ---
 
@@ -123,7 +125,7 @@ The template is built so that applicant tracking systems read the CV the way a r
 | --- | --- | --- |
 | `make ats` | [`check_ats.py`](scripts/check_ats.py) | Reads each PDF with six text extractors, as an ATS does first, and compares the words with each other and with the `.tex` source; also checks the page count, the fonts and the metadata |
 | `make links` | [`check_links.py`](scripts/check_links.py) | Requests every web link of the PDFs: a page that no longer exists fails the check |
-| `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing |
+| `make match OFFER=offer.txt` | [`match_offer.py`](scripts/match_offer.py) | Compares a job offer with the CV: skills already on the page, skills waiting in the Reserve (commented lines of the `.tex`, with their line numbers), skills that are missing, and skills the page writes another way than the offer |
 | `make test` | [`tests/`](tests) | Lint and formatting (Ruff), types (ty) and unit tests (pytest) of the scripts; every link between the Markdown files opens; the workflows, the rulesets, the hooks and the `Makefile` keep their promises |
 | `make setup` | [`.pre-commit-config.yaml`](.pre-commit-config.yaml) | Installs the Python environment and the git hooks run before each commit and on its message: Ruff, ty and pytest, actionlint and zizmor on the workflows, YAML, TOML and JSON syntax, end of file and trailing spaces, and a guard that keeps the private files out of a commit |
 
@@ -199,6 +201,7 @@ cv-latex/
 │   └── example-offer.txt                # fictional offer to try make match
 ├── tests/                               # unit tests of the scripts, the links, the workflows, the rulesets (pytest)
 ├── docs/
+│   ├── ATS.md                           # how an ATS reads a CV, and what to do for each application
 │   └── ARCHITECTURE.md                  # how the CV is built and checked, and why
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
 ├── .editorconfig                        # how the editor writes each file type: encoding, line endings, indentation

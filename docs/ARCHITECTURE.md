@@ -45,6 +45,7 @@ linkedin-banner/        the TikZ source of the LinkedIn banner, and its PNG and 
 social-preview/         the TikZ source of the social preview, and its PNG, by theme
 academic-profil/        the academic programme 2021-2026, in English and French
 docs/ARCHITECTURE.md    this file
+docs/ATS.md             how an ATS reads a CV, with the sources, and what to do for each application
 CHANGELOG.md            what changed, by version
 .github/                workflows, Dependabot, rulesets, issue forms, template of a pull request
 ```
@@ -77,12 +78,14 @@ The template is written for text extraction, and `scripts/check_ats.py` checks t
 - one column, no table and no icon: the order of the text is the order of reading;
 - a ToUnicode map, no ligature and no hyphenation: no word is split or changed;
 - real spaces around bold and italic text (`\B{...}`, `\I{...}`): no word is glued to its neighbour;
+- real spaces in the gap before a date on the right (`\gapfill`): the date stays on the line of its job;
 - the title, author, subject, keywords and language in the metadata of the PDF.
 
 Six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) must read the same words;
 each word must be a word of the `.tex`, and the sections must come in the order of the source. An ATS
 uses one of these libraries, or one like them: a word that one of them misreads is a word some
-recruiter does not find.
+recruiter does not find. [ATS.md](ATS.md) says what happens after the extraction, and on which sources these
+rules rest.
 
 ## 🌍 Languages
 

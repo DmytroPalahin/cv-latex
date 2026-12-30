@@ -12,7 +12,8 @@
 %%
 %%  Compatibilite ATS (testee avec 10 extracteurs PDF) :
 %%   - une seule colonne, aucun tableau, aucune icone : ordre du texte = ordre de lecture ;
-%%   - dates alignees a droite par \hfill (pas de tabular) ;
+%%   - dates alignees a droite par \gapfill (pas de tabular) : de vrais espaces
+%%     remplissent le blanc, la date reste sur la ligne de son poste ;
 %%   - liens LinkedIn / GitHub affiches en clair ;
 %%   - table ToUnicode : accents et symboles extraits correctement ;
 %%   - ligatures fi/fl et cesures desactivees : aucun mot-cle coupe ;
@@ -99,6 +100,8 @@
 % Vrai caractere espace (glyphe LY1 n°32) ; \realspace autorise une coupure de ligne
 \newcommand{\nbrealspace}{\char32\relax}
 \newcommand{\realspace}{\char32\penalty\z@}
+% \gapfill : comme \hfill, mais le blanc est rempli de vrais espaces (dates a droite)
+\newcommand{\gapfill}{\leaders\hbox{\char32}\hfill}
 % \B{...} gras, \I{...} italique : remplacent les espaces voisins par de vrais espaces
 \newcommand{\cv@before}{\ifhmode\ifdim\lastskip=\fontdimen2\font\unskip\realspace\fi\fi}
 \def\cv@after{\futurelet\@let@token\cv@@after}
@@ -127,12 +130,12 @@
 
 % \cvevent{Intitule}{Dates} : intitule en gras a gauche, dates en gras a droite
 \newcommand{\cvevent}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\bfseries #2}\par\nobreak
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\bfseries #2}\par\nobreak
 }
 
 % \cvplace{Entreprise}{Lieu} : entreprise en gras a gauche, lieu en italique a droite
 \newcommand{\cvplace}[2]{%
-  \par\noindent{\bfseries #1}\nbrealspace\hfill{\itshape #2}\par\nobreak\vspace{2pt}%
+  \par\noindent{\bfseries #1}\nbrealspace\gapfill{\itshape #2}\par\nobreak\vspace{2pt}%
 }
 
 % \cvsubevent{Lieu} : ligne en italique sous l'intitule
@@ -146,7 +149,7 @@
 
 % \project{Titre}{URL}{Technologies}{Annee}{Description}
 \newcommand{\project}[5]{%
-  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\hfill\textbf{#4}\par{\small #5\par}}
+  \item \B{\href{#2}{#1}} | \I{#3}\nbrealspace\gapfill\textbf{#4}\par{\small #5\par}}
 
 %% =============================================================================
 \begin{document}
@@ -215,7 +218,7 @@
 % \cvsubevent{Data Lab de Sogécap : modernisation de la plateforme Data (SAS vers Python et A{}WS S3) et outillage des équipes Data Science}
 \begin{itemize}
     \item Conception d'un \B{système de migration SAS vers Python par agents IA (GitHub Copilot)}:
-          \B{workflow en 5 étapes}, \B{Skills} spécialisées, contexte persistant (\I{copilot-instructions.md}),
+          \B{workflow en 5 étapes}, contexte persistant (\I{copilot-instructions.md}), \B{Skills} spécialisées,
           module remplaçant les macros SAS et \B{tests à 2 niveaux}
           \stack{Python \textperiodcentered{} Polars \textperiodcentered{} DuckDB \textperiodcentered{} pytest \textperiodcentered{} GitHub Copilot \textperiodcentered{} Prompt Engineering \textperiodcentered{} SAS \textperiodcentered{} A{}WS S3}
     \item Automatisation d'un \B{pipeline de migration de 500+ Go de datasets SAS}
@@ -340,10 +343,12 @@
 % {} dans A{}WS, EL{}T, T{}raining... : coupe le crenage, sinon pypdf lit "A WS", "EL T", "T raining"
 \begin{itemize}
     \item \B{Data Engineering :} Python, SQL, Spark/PySpark, Orchestration (Airflow, Kedro), MLflow, dbt, Kafka,
-          Jenkins, ETL/EL{}T, Data Pipelines/Ingestion, Data Migration, Data Modeling, Data Warehousing, SAS, FastAPI, REST APIs
-    \item \B{IA \& ML :} LLMs, RAG, Generative AI, AI Agents, LangChain, LangGraph, MCP,
+          Jenkins, ETL/EL{}T, Data Pipelines/Ingestion, Data Migration, Data Modeling, Data Warehouse, SAS, FastAPI, REST APIs
+    \item \B{Machine Learning \& IA :} LLMs, RAG, IA générative (GenAI), AI Agents, LangChain, LangGraph, MCP,
           GitHub Copilot, Prompt Engineering, NLP, Deep Learning, Scikit-Learn, XGBoost,
-          LightGBM, T{}ensorFlow/Keras, PyT{}orch, Feature Engineering, Model Evaluation
+          LightGBM, T{}ensorFlow/Keras, PyT{}orch, Model Evaluation
+          %% Si l'offre demande « Feature Engineering » : a la place de « Model Evaluation » et de « Scikit-Learn » (reste
+          %%   dans une ligne \stack) ; sans ce second retrait, le CV passe a 2 pages (teste le 2026-12-30)
     \item \B{Cloud \& Data :} A{}WS S3, Azure, Azure OpenAI, BigQuery, PostgreSQL, MySQL, Oracle, Polars, DuckDB, Linux, NoSQL
     \item \B{Data Quality \& Analytics :} Pandas, NumPy, Data Quality, Validation,
           Monitoring, Reporting, Apache Superset, Tableau
@@ -368,13 +373,14 @@
           %%   Les lignes Compétences sont pleines : chaque variante ci-dessous remplace un item et garde son nombre de
           %%   lignes, le CV reste sur une page (chacune testee seule et les trois ensemble, 11/2026). Ne citer un
           %%   mot-cle que s'il y a un usage concret a decrire en entretien
-          %% Postes LLM / GenAI / securite IA : remplace l'item IA & ML. Retires : Scikit-Learn (reste dans une ligne
-          %%   \stack), XGBoost, TensorFlow/Keras, Feature Engineering, Model Evaluation
-          % \item \B{IA \& ML :} LLMs, RAG, Generative AI, AI Agents, LangChain, LangGraph, MCP, OpenAI API,
-          %       Prompt Engineering, NLP, LLM-as-a-Judge, Prompt Injection, Jailbreaks, GitHub Copilot, Claude Code,
-          %       Cursor, Deep Learning, LightGBM, PyT{}orch
-          %%   Formulation groupee (tient aussi ; sans Deep Learning ni LightGBM) : « ..., NLP, LLM-as-a-Judge, LLM Security
-          %%   (Prompt Injection, Jailbreaks), GitHub Copilot, Claude Code, Cursor, PyT{}orch »
+          %% Postes LLM / GenAI / securite IA : remplace l'item Machine Learning & IA. Retires : Scikit-Learn et
+          %%   GitHub Copilot (restent dans une ligne \stack), LightGBM (reste dans un projet), XGBoost, TensorFlow/Keras,
+          %%   Model Evaluation (teste le 2026-12-30)
+          % \item \B{Machine Learning \& IA :} LLMs, RAG, IA générative (GenAI), AI Agents, LangChain, LangGraph, MCP, OpenAI API,
+          %       Prompt Engineering, NLP, LLM-as-a-Judge, Prompt Injection, Jailbreaks, Claude Code,
+          %       Cursor, Deep Learning, PyT{}orch
+          %%   Formulation groupee (tient aussi ; sans Deep Learning) : « ..., NLP, LLM-as-a-Judge, LLM Security
+          %%   (Prompt Injection, Jailbreaks), Claude Code, Cursor, PyT{}orch »
           %% Postes analytics / produit (A/B testing) : remplace l'item Data Quality & Analytics (« Reporting » retire ;
           %%   retirer « Validation » a la place tient aussi)
           % \item \B{Data Quality \& Analytics :} Pandas, NumPy, Data Quality, Validation, Monitoring,
@@ -445,7 +451,7 @@
 
 %% ---------- Formation --------------------------------------------------------
 \cvsection{FORMA{}TION}
-\cvevent{\href{https://www.sup-galilee.univ-paris13.fr}{École d'ingénieurs Sup Galilée} - Diplôme d'ingénieur en Informatique}{2023 - 2026}
+\cvevent{\href{https://www.sup-galilee.univ-paris13.fr}{École d'ingénieurs Sup Galilée} - Diplôme d'ingénieur en Informatique (Bac+5)}{2023 - 2026}
 {\small\B{Cours :} Cloud Computing, Bases de données avancées et NoSQL (MongoDB, Cassandra, Redis, Elasticsearch), Data Mining,
     Machine Learning et Programmation pour\nbrealspace l'IA, NLP, Génie logiciel (UML, Design Patterns),
     Administration système (Linux), Probabilités et Statistiques,

@@ -22,6 +22,8 @@ Checks with each extractor:
     - no unreadable character
     - the keywords of the metadata are found
     - the words are the same as with the other extractors
+    - no date stands alone on a line, apart from its job or its project (warning; not
+      checked with Poppler, whose default mode cuts a line at every wide gap)
     - with the .tex source next to the PDF: every word read from the PDF is a word of the
       source (no word glued to its neighbour, cut in two or hyphenated), and the section
       headings come in the same order
@@ -55,6 +57,11 @@ from cvtext import detex, normalise, source_lines, squeeze, words_of
 
 MIN_WORDS: int = 50  # fewer different words than this: the page was not really read
 SAMPLE: int = 6  # words shown when two readings differ
+# Poppler cuts a line at a wide gap, whatever fills it: its lone dates say nothing of the CV.
+CUTS_AT_GAPS: set[str] = {"Poppler"}
+# A year or a month and a year, alone or as a period: 2024, 09/2023 - 08/2026.
+DATE: str = r"(?:\d{2}/)?(?:19|20)\d{2}"
+LONE_DATE: re.Pattern[str] = re.compile(rf"{DATE}(?:\s*[-\u2013]\s*{DATE})?")
 # Section headings in the .tex source of this template.
 HEADING: re.Pattern[str] = re.compile(
     pattern=r"^\s*\\cvsection\{(.*)\}\s*$", flags=re.MULTILINE
@@ -132,6 +139,12 @@ def unreadable(text: str) -> list[str]:
     if "(cid:" in text:
         found.append("(cid:...)")
     return found
+
+
+def lone_dates(text: str) -> list[str]:
+    """Dates that an extractor puts on a line of their own, away from what they date."""
+    lines: list[str] = [squeeze(line) for line in text.splitlines()]
+    return [line for line in lines if LONE_DATE.fullmatch(line)]
 
 
 def headings_of(tex: Path) -> list[str]:
@@ -250,6 +263,7 @@ class Reading:
     text: str = ""
     error: str = ""
     words: Counter[str] = field(default_factory=Counter)
+    lone_dates: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -278,8 +292,11 @@ def read_with_all(pdf: Path) -> list[Reading]:
         )
         reading = Reading(name, version)
         try:
-            reading.text = squeeze(normalise(function(pdf)))
+            text: str = normalise(function(pdf))
+            reading.text = squeeze(text)
             reading.words = words_of(reading.text)
+            if name not in CUTS_AT_GAPS:
+                reading.lone_dates = lone_dates(text)
         # BLE001: an extractor that crashes is a failed check, not a crash
         except Exception as error:  # noqa: BLE001
             reading.error = f"{type(error).__name__}: {error}"
@@ -328,6 +345,16 @@ def check_document(report: Report, document: Document, pages: int) -> None:
             level="ok",
             text=f"metadata: title, author, subject, {count} keywords, {document.language}",
         )
+
+
+def check_dates(report: Report, readings: list[Reading]) -> None:
+    judged: list[Reading] = [r for r in readings if r.name not in CUTS_AT_GAPS]
+    apart: list[Reading] = [reading for reading in judged if reading.lone_dates]
+    for reading in apart:
+        dates: str = ", ".join(reading.lone_dates)
+        report.add("warning", f"{reading.name}: dates on a line of their own: {dates}")
+    if judged and not apart:
+        report.add("ok", f"{len(judged)} extractors leave no date on a line of its own")
 
 
 def check_pdf(pdf: Path, pages: int) -> Report:
@@ -432,6 +459,7 @@ def check_pdf(pdf: Path, pages: int) -> Report:
     if working and all(reading.words == reference for reading in working):
         total = sum(reference.values())
         report.add("ok", f"the {len(working)} extractors read the same {total} words")
+    check_dates(report, working)
     return report
 
 

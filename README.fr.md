@@ -106,7 +106,7 @@ Les boutons de téléchargement servent toujours le dernier PDF de `main` ; chaq
 Le modèle est conçu pour que les logiciels de recrutement (ATS) lisent le CV comme un recruteur (vérifié avec 10 extracteurs de texte PDF) :
 
 - **Une seule colonne**, sans tableaux ni icônes : l'ordre du texte est l'ordre de lecture
-- Dates alignées à droite avec `\hfill` plutôt qu'avec `tabular`
+- Dates alignées à droite sans `tabular` ; `\gapfill` remplit le blanc avec de **vrais caractères espace**, et la date reste sur la ligne de son poste
 - **Table ToUnicode** (`\pdfgentounicode`) : les accents et les symboles sont extraits correctement
 - **Ni ligatures fi/fl, ni césure** : aucun mot-clé n'est jamais coupé
 - `\B{...}` / `\I{...}` insèrent de **vrais caractères d'espace** autour du gras et de l'italique, pour que les parseurs ne collent jamais deux mots
@@ -114,6 +114,8 @@ Le modèle est conçu pour que les logiciels de recrutement (ATS) lisent le CV c
 - Liens LinkedIn et GitHub affichés en clair
 
 `make ats` refait la vérification à chaque push avec six extracteurs (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) : ils doivent lire les mêmes mots, chaque mot doit exister dans la source `.tex` (aucun mot collé à son voisin, coupé en deux ou avec un trait de césure) et les sections doivent apparaître dans l'ordre de la source.
+
+Le guide [docs/ATS.md](docs/ATS.md) (en anglais) explique comment un ATS lit, range et trie un CV, ce que disent vraiment les sources sur les rejets automatiques, et quoi faire pour chaque candidature.
 
 ---
 
