@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Added
 
+- Reserve, both CVs: the skills and the project that adapted CVs often add. Three lines of keywords (Snowflake, Databricks, Microsoft Fabric, Dataiku and `GCP (BigQuery)` for the skills list only; the embeddings of PhishGuard; React, Next.js, Node.js and Tailwind CSS), and a ready block for Atlas, a two-person web project of 2024, tested on one page. `make match` now finds these skills in the Reserve. The text of the PDFs does not change
 - `docs/ATS.md`: how an applicant tracking system reads, stores and sorts a CV, how five of them search, the rules for the file and for the words with the check behind each, the steps for one application, what does not help, the known limits, and the sources with their weaknesses
 - `make match`: names the skills the page writes another way than the offer (`qualité des données`, `Data Quality`), since a keyword search for one does not find the other
 - `make match`: recognises containerization, industrialization, model serving and Azure DevOps, and the spellings `infra as code` and `Torch`, met in 20 real offers
