@@ -64,6 +64,8 @@ def detex(line: str) -> str:
     line = re.sub(r"\{https?://[^{}]*\}", " ", line)
     line = SYMBOL.sub(lambda found: SYMBOLS[found.group()], line)
     line = line.replace("{}", "")  # A{}WS: the empty group only breaks kerning
+    # l'\B{IA} is one word; elsewhere the space stays, so that glued words are found
+    line = re.sub(r"(?<=['\u2019])\\[BI](?=\{)", "", line)
     line = re.sub(r"\\[A-Za-z@]+\*?", " ", line)
     line = line.replace("}{", " ")  # two arguments in a row are two pieces of text
     return normalise(line.replace("{", "").replace("}", ""))
