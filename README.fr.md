@@ -115,6 +115,8 @@ Le modèle est conçu pour que les logiciels de recrutement (ATS) lisent le CV c
 
 `make ats` refait la vérification à chaque push avec six extracteurs (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium) : ils doivent lire les mêmes mots, chaque mot doit exister dans la source `.tex` (aucun mot collé à son voisin, coupé en deux ou avec un trait de césure) et les sections doivent apparaître dans l'ordre de la source.
 
+Le guide [docs/ATS.md](docs/ATS.md) (en anglais) explique comment un ATS lit, range et trie un CV, ce que disent vraiment les sources sur les rejets automatiques, et quoi faire pour chaque candidature.
+
 ---
 
 ## 🏅 Certificats

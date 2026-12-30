@@ -115,6 +115,8 @@ The template is built so that applicant tracking systems read the CV the way a r
 
 `make ats` repeats the check on every push with six extractors (Poppler, pypdf, pdfminer.six, pdfplumber, PyMuPDF, PDFium): they must read the same words, every word must exist in the `.tex` source (no word glued to its neighbour, cut in two or hyphenated) and the sections must come in the order of the source.
 
+**[docs/ATS.md](docs/ATS.md)** explains how an ATS reads, stores and sorts a CV, what the sources really say about automatic rejections, and what to do for each application.
+
 ---
 
 ## 🐍 Checks and tools in Python
@@ -199,6 +201,7 @@ cv-latex/
 │   └── example-offer.txt                # fictional offer to try make match
 ├── tests/                               # unit tests of the scripts, the links, the workflows, the rulesets (pytest)
 ├── docs/
+│   ├── ATS.md                           # how an ATS reads a CV, and what to do for each application
 │   └── ARCHITECTURE.md                  # how the CV is built and checked, and why
 ├── academic-profil/                     # academic programme 2021-2026 (EN / FR)
 ├── .editorconfig                        # how the editor writes each file type: encoding, line endings, indentation

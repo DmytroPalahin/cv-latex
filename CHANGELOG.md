@@ -9,6 +9,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ### Added
 
+- `docs/ATS.md`: how an applicant tracking system reads, stores and sorts a CV, how five of them search, the rules for the file and for the words with the check behind each, the steps for one application, what does not help, the known limits, and the sources with their weaknesses
 - `make match`: names the skills the page writes another way than the offer (`qualité des données`, `Data Quality`), since a keyword search for one does not find the other
 - `make match`: recognises containerization, industrialization, model serving and Azure DevOps, and the spellings `infra as code` and `Torch`, met in 20 real offers
 - `make ats`: warns when an extractor puts a date on a line of its own, away from the job, degree or project it dates
@@ -18,6 +19,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 ### Fixed
 
 - Both CVs: the gap before the dates and places on the right is filled with real spaces (`\gapfill`), so pdfminer.six and PyMuPDF read each date on the line of its entry instead of on a line of its own; the page looks the same
+- CONTRIBUTING: the rule against hidden text says what really happens: the extracted text shows it to the recruiter, and some parsers say that they detect it
 - CONTRIBUTING: the first run starts with `make setup`, the command to run once per clone, as in the README; `make hooks` follows it, to run every hook on every file, and its output lists the hook of the commit message too
 
 ---
