@@ -10,6 +10,7 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 ### Fixed
 
 - Both CVs: the two Huawei certificates carry the name of their issuer, Huawei ICT Academy, as on the documents they link to: they certify a course, not the Huawei Certification exam
+- `docs/ATS.md`: the steps for one offer build the PDF (`make`) before `make ats` reads it; without that step, `make ats` checked the former PDF
 
 ---
 
