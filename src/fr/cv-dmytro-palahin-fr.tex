@@ -223,12 +223,12 @@
           module remplaçant les macros SAS et \B{tests à 2 niveaux}
           \stack{Python \textperiodcentered{} Polars \textperiodcentered{} DuckDB \textperiodcentered{} pytest \textperiodcentered{} GitHub Copilot \textperiodcentered{} Prompt Engineering \textperiodcentered{} SAS \textperiodcentered{} A{}WS S3}
     \item Automatisation d'un \B{pipeline de migration de 500+ Go de datasets SAS}
-          depuis des partages SMB \B{vers A{}WS\nbrealspace S3}: \B{streaming multipart} au-delà de 5 Go,
-          benchmark de 4 bibliothèques Python (\B{5 min 36 contre 20+\nbrealspace min} pour la plus lente)
+          depuis des partages SMB \B{vers A{}WS\nbrealspace S3}: \B{streaming multipart} et benchmark
+          de 4 bibliothèques Python, pour des transferts \B{jusqu'à 3,5x plus rapides}
           \stack{Python \textperiodcentered{} boto3 \textperiodcentered{} fsspec \textperiodcentered{} s3fs \textperiodcentered{} smbprotocol \textperiodcentered{} A{}WS S3 \textperiodcentered{} Linux \textperiodcentered{} Bash}
     \item \B{Inventaire automatisé de 500+ programmes SAS} (SAS Enterprise Guide, GitLab) : métadonnées
           d'exécution, historique Git, \B{cartographie des dépendances} et \B{score de priorisation},
-          transmis aux managers comme \B{base du plan de migration}
+          \B{base du plan de migration}
           \stack{Python \textperiodcentered{} Pandas \textperiodcentered{} Git \textperiodcentered{} openpyxl \textperiodcentered{} Matplotlib \textperiodcentered{} Seaborn \textperiodcentered{} GitLab}
     \item Évaluation du \B{Callbot Zaion} sur \B{1 an de données}: appariement
           sans identifiant commun, \B{matrice de confusion} (environ 80~\% des motifs reconnus),
@@ -243,8 +243,8 @@
               automatisés}, Ruff et BasedPyright au lieu de Flake8 et Pyright (analyse 10x plus rapide)
           \stack{Linux \textperiodcentered{} Bash \textperiodcentered{} code-server \textperiodcentered{} JupyterHub \textperiodcentered{} VS Code \textperiodcentered{} Ruff \textperiodcentered{} BasedPyright \textperiodcentered{} Git}
     \item Développement de \B{3 extensions VS Code} utilisées au quotidien par \B{30+ Data Scientists et
-              Data Analysts}, dont le \B{suivi temps réel CPU/RAM/GPU} et le \B{temps avant nettoyage}
-          des sessions JupyterHub, pour ne pas perdre 6 à 8 h de calcul
+              Data Analysts}, dont le \B{suivi temps réel CPU/RAM/GPU} et le \B{temps restant avant
+              nettoyage} des sessions JupyterHub
           \stack{TypeScript \textperiodcentered{} Python \textperiodcentered{} psutil \textperiodcentered{} JupyterHub API \textperiodcentered{} JSON \textperiodcentered{} Git \textperiodcentered{} VS Code}
           %% =========================================================================
           %% ----- Reserve : missions a reactiver selon l'offre (retirer les % ; garder 1 page) -----
