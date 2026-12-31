@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v3.6.0] - 2026-12-31
+
 ### Changed
 
 - Both CVs: three missions show their result, not only their volume: the times of the S3 benchmark (5 min 36 s with the best method, 20+ min with the slowest), the SAS inventory as the basis of the migration plan, and what the remaining time shown by the VS Code extension avoids. Still one page
