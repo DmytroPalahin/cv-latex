@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Fixed
+
+- Both CVs: the results of three missions are shorter. The S3 benchmark gives the gain of the fastest method against the slowest one (up to 3.5x faster transfers) instead of two times without the size of the file, and no longer names a slowest library: the methods differed, not only the libraries. The SAS inventory and the VS Code extensions keep their result in fewer words. Still one page
+
 ---
 
 ## [v3.6.0] - 2026-12-31
