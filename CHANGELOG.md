@@ -11,6 +11,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 - `docs/ATS.md`: what a person looks at, once the software has found the CV, with the studies it rests on, their weaknesses and what they do not settle; a step for one offer to read the page again for the spelling
 
+### Changed
+
+- Both CVs: the line under the title says what the three years of apprenticeship were about (the data, the code and the tools of a data team) instead of a list of qualities. Still one page
+
 ### Fixed
 
 - French CV: the first interest is "Investissement"; "Invest" is not a French word
