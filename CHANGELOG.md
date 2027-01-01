@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+---
+
+## [v3.6.2] - 2027-01-01
+
 ### Added
 
 - `docs/ATS.md`: what a person looks at, once the software has found the CV, with the studies it rests on, their weaknesses and what they do not settle; a step for one offer to read the page again for the spelling
