@@ -7,6 +7,10 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Fixed
+
+- French CV: the first interest is "Investissement"; "Invest" is not a French word
+
 ---
 
 ## [v3.6.1] - 2026-12-31
