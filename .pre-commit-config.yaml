@@ -40,7 +40,7 @@ repos:
   # repository. pre-commit installs it with Node, and downloads Node when the machine has
   # none; Dependabot updates `rev`.
   - repo: https://github.com/DavidAnson/markdownlint-cli2
-    rev: v0.24.2
+    rev: v0.25.0
     hooks:
       - id: markdownlint-cli2
 
