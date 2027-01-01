@@ -1,12 +1,13 @@
 # 🤖 ATS guide
 
 How an applicant tracking system (ATS) reads, stores and sorts a CV, what this template does about it, and
-what is left to do for each application. The facts come from the [sources](#-sources) at the end, read on
-29 and 30 December 2026; where they are weak or disagree, the text says so.
+what is left to do for each application. The facts come from the [sources](#-sources) at the end, read
+between 29 December 2026 and 1 January 2027; where they are weak or disagree, the text says so.
 
 **Contents:** [In short](#-in-short) · [What happens to a CV](#-what-happens-to-a-cv) ·
 [How the tools search](#-how-the-tools-search) ·
 [Rules for the file](#-rules-for-the-file) · [Rules for the words](#-rules-for-the-words) ·
+[What a person looks at](#-what-a-person-looks-at) ·
 [For each application](#-for-each-application) · [What does not help](#-what-does-not-help) ·
 [Known limits](#-known-limits) · [Your rights](#-your-rights) · [Sources](#-sources)
 
@@ -17,8 +18,8 @@ what is left to do for each application. The facts come from the [sources](#-sou
    keyword exactly. This is done for each offer, and `make match` helps.
 3. **The answers of the form count as much as the CV.** The automatic rejections described by the vendors
    work on these answers, not on the text of the CV.
-4. **A person decides in most cases.** The CV must also convince in a quick read: clear titles, results,
-   figures.
+4. **A person decides in most cases.** The CV must also convince in a quick read: see
+   [what a person looks at](#-what-a-person-looks-at).
 
 ## 🔄 What happens to a CV
 
@@ -113,6 +114,28 @@ words in it. So:
   software.
 - **Only what is true.** Every keyword must stand a question in an interview.
 
+## 👀 What a person looks at
+
+The software finds the CV, a person chooses it. No study describes the perfect CV, and some contradict each
+other; these points have something behind them:
+
+| What counts | What the studies say | In this template |
+| --- | --- | --- |
+| The diploma, the years of experience, the sector, the technologies | the criteria of the first quick reading, for the 40 French recruiters interviewed by [Apec][apec-skills] | the title, the job and its dates at the top, then the skills and the education |
+| The experience | the more time 221 recruiters spent on it, and on the education, the more often they kept the CV: [eye tracking][eye] on CVs of computer science students | the first section, with the results inside the missions |
+| No spelling mistakes | the chance of an interview falls by 18.5 points with many mistakes, and by 7.3 points with a few: [test with 445 recruiters][spelling] | a reading before each sending, [step 5](#-for-each-application) |
+| Clear sentences | help with the writing gave 8 % more hires: [field experiment][writing] with nearly half a million job seekers | one mission, one idea: what was done, on what, and the figures |
+| A CV that fits the offer | among the French companies that had trouble hiring managers and engineers, 75 % name the gap between the applications and the profile sought, the first cause: [Apec, 2026][apec-2026] | the words of the offer, and a sentence under the header written for it |
+
+What the sources do not settle:
+
+- **One refusal says little.** In a [test by interviewing.io][coin], two recruiters who read the same CV agreed
+  in 64 % of the cases.
+- **One page or two.** The sources disagree. One page is a choice here, for a first job after an apprenticeship.
+- **Bold text and figures.** No controlled study was found on their effect. They are here to help a quick reading.
+- **Software that chooses.** In the same survey of Apec, 8 % of the companies use AI tools for these hires, mostly to
+  write the offers.
+
 ## 📋 For each application
 
 1. Copy the text of the offer, then compare it with the CV:
@@ -137,14 +160,16 @@ words in it. So:
    - `make try`: a test build, with the number of pages and the lines that change;
    - `make`: writes the PDF next to the source, the one `make ats` reads;
    - `make ats`: one page, and its text read by the six programs.
-5. Name the file for a person: `CV_Dmytro_Palahin_Data_Engineer.pdf`.
-6. Fill in the form with care:
+5. Read the whole page once more, only for the language: spelling, agreement, accents, the space before a colon in
+   French. A spell checker on the text of the PDF helps; it also reports the names of technologies.
+6. Name the file for a person: `CV_Dmytro_Palahin_Data_Engineer.pdf`.
+7. Fill in the form with care:
    - the questions on the work permit, the place, the start date and the years of experience can reject by
      themselves;
    - check what was filled from the CV. According to its documentation, [Workday][workday]
      does not fill the languages and the skills: type them;
    - keep the same dates and titles as on the CV and on LinkedIn.
-7. Apply early: about half of the recruiters interviewed by Enhancv read in the order of arrival.
+8. Apply early: about half of the recruiters interviewed by Enhancv read in the order of arrival.
 
 ## 🚫 What does not help
 
@@ -198,18 +223,28 @@ This is a summary, not legal advice.
 | [RChilli: tips for a CV][rchilli], [DaXtra: resume secrets][daxtra] | advice of two CV parsers | RChilli has no date, DaXtra is from 2019 |
 | [Enhancv: 25 recruiters on ATS rejections][enhancv] | interviews, September and October 2025 | small American sample, by a seller of CV tools |
 | [France Travail: adapter son CV aux ATS][ft] | advice of the French public employment service | several figures without a source |
+| [Apec: pratiques de recrutement de cadres][apec-2026] | telephone survey of 1 150 French companies, January and February 2026 | companies of 10 employees or more; the copy read is on the site of a trade union |
+| [Apec: l'identification des compétences][apec-skills] | interviews with 40 French recruiters, 2020 | small sample: it shows how they work, not how often |
+| [Eye tracking of recruiters][eye] | study with 221 recruiters, 2023 | one American region, CVs of students; a link, not a cause |
+| [Spelling errors in CVs][spelling] | experiment with 445 recruiters, 2023 | fictitious CVs; only the summary was read |
+| [Help with the writing of a CV][writing] | field experiment, 2023 | an online market for freelance work |
+| [interviewing.io: recruiters and CVs][coin] | test with 76 recruiters | American, by a company that sells interview training |
 | [CNIL: décisions automatisées][cnil] | the French data protection authority, December 2026 | general, not only about hiring |
 | [AI Act, Annex III][aiact] | text of the regulation, on an independent site | not the official publication |
 
-The pages of Lever, Workable and Apec could not be read: nothing here relies on them.
+The pages of Lever and Workable could not be read: nothing here relies on them.
 
 [aiact]: https://artificialintelligenceact.eu/annex/3/
+[apec-2026]: https://www.force-ouvriere.fr/IMG/pdf/pratiques-recrutement2026.pdf
+[apec-skills]: https://corporate.apec.fr/files/live/sites/corporate/files/Nos%20%C3%A9tudes/pdf/lidentification-des-competences
 [ashby]: https://docs.ashbyhq.com/global-application-questions-and-global-auto-reject-rules
 [cnil]: https://cnil.fr/fr/node/169272
+[coin]: https://interviewing.io/blog/are-recruiters-better-than-a-coin-flip-at-judging-resumes
 [csod]: https://help.csod.com/help/csod_0/Content/Manager/Recruiting/Candidate_Search_Query/Quick_Search_Tab.htm
 [csod-match]: https://help.csod.com/help/csod_0/Content/Manager/Recruiting/Manage_Candidates/Candidate_Skills_Match/Candidate_Skills_Match.htm
 [daxtra]: https://info.daxtra.com/blog/resume-secrets
 [enhancv]: https://enhancv.com/blog/does-ats-reject-resumes/
+[eye]: https://www.mdpi.com/2504-4990/5/3/38
 [flatchr]: https://www.flatchr.io/en/faq
 [ft]: https://www.francetravail.fr/candidat/vos-recherches/preparer-votre-candidature/cv-lettre-de-motivation-e-mail/logiciels-de-recrutement-ats-ada.html
 [gh-parse]: https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse
@@ -218,9 +253,11 @@ The pages of Lever, Workable and Apec could not be read: nothing here relies on 
 [oracle]: https://docs.oracle.com/en/cloud/saas/talent-management/faush/candidate-search.html
 [rchilli]: https://www.rchilli.com/tips-for-creating-electronics-resumes
 [sap]: https://userapps.support.sap.com/sap/support/knowledge/E/2082085
+[spelling]: https://doi.org/10.1371/journal.pone.0283280
 [taleo]: https://docs.oracle.com/en/cloud/saas/taleo-enterprise/21d/otrcg/c-advancedsearchkeywords.html
 [teamtailor]: https://support.teamtailor.com/en/articles/6121249-find-and-manage-your-candidates
 [tk-columns]: https://textkernel.com/learn-support/blog/improving-extraction-from-column-resumes
 [tk-output]: https://developer.textkernel.com/tx-platform/v9/resume-parser/overview/parser-output/
 [tk-start]: https://developer.textkernel.com/tx-platform/v9/resume-parser/overview/getting-started/
 [workday]: https://doc.workday.com/admin-guide/en-us/human-capital-management/recruiting/candidates/set-up-prospects-and-candidates/hdc1552497830785.html
+[writing]: https://arxiv.org/abs/2301.08083
