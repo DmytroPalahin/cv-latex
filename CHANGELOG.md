@@ -7,6 +7,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): `[vMAJ
 
 ## [Unreleased]
 
+### Added
+
+- `docs/ATS.md`: what a person looks at, once the software has found the CV, with the studies it rests on, their weaknesses and what they do not settle; a step for one offer to read the page again for the spelling
+
+### Fixed
+
+- French CV: the first interest is "Investissement"; "Invest" is not a French word
+
 ---
 
 ## [v3.6.1] - 2026-12-31
